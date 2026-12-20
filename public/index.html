@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Online Texas Hold'em &amp; 29 Card Game</title>
-  <link rel="stylesheet" href="styles.css?v=55" />
+  <link rel="stylesheet" href="styles.css?v=56" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -21,33 +21,7 @@
   <section id="lobby-screen" class="lobby-screen">
     <div class="lobby-bg-glow"></div>
     <div class="lobby-container">
-      <header class="brand-header">
-        <div class="brand-suits">
-          <span class="suit-gold">♠</span>
-          <span class="suit-red">♥</span>
-          <span class="suit-red">♦</span>
-          <span class="suit-gold">♣</span>
-        </div>
-        <h1>POKER MAMA</h1>
-        <p class="brand-subtitle">Live Online Texas Hold'em &amp; 29 &bull; Friends, AI &amp; Voice Chat</p>
-      </header>
-
-      <!-- Unified Studio Command Bar: Player Name | Poker/29 Switcher | Download App -->
-      <div class="lobby-command-bar">
-        <div class="player-name-bar">
-          <label for="player-name-input">Player Name</label>
-          <input id="player-name-input" type="text" maxlength="18" placeholder="Enter your name" value="Player 1" />
-        </div>
-
-        <div class="game-mode-switcher" id="game-mode-switcher" role="tablist">
-          <button type="button" id="mode-tab-poker" class="mode-switch-btn active" role="tab">
-            Poker
-          </button>
-          <button type="button" id="mode-tab-29" class="mode-switch-btn" role="tab">
-            29
-          </button>
-        </div>
-
+      <div class="lobby-top-utility">
         <div class="install-app-row" id="install-app-row">
           <div class="download-dropdown-wrap" id="download-dropdown-wrap">
             <button type="button" id="btn-open-download-modal" class="install-app-pill apk-pill" aria-expanded="false">
@@ -81,6 +55,31 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <header class="brand-header">
+        <div class="brand-suits">
+          <span class="suit-gold">♠</span>
+          <span class="suit-red">♥</span>
+          <span class="suit-red">♦</span>
+          <span class="suit-gold">♣</span>
+        </div>
+        <h1>POKER MAMA</h1>
+        <p class="brand-subtitle">Live Online Texas Hold'em &amp; 29 &bull; Friends, AI &amp; Voice Chat</p>
+      </header>
+
+      <div class="player-name-bar">
+        <label for="player-name-input">Player Name</label>
+        <input id="player-name-input" type="text" maxlength="18" placeholder="Enter your name" value="Player 1" />
+      </div>
+
+      <div class="game-mode-switcher" id="game-mode-switcher" role="tablist">
+        <button type="button" id="mode-tab-poker" class="mode-switch-btn active" role="tab">
+          Poker
+        </button>
+        <button type="button" id="mode-tab-29" class="mode-switch-btn" role="tab">
+          29
+        </button>
       </div>
 
       <div class="lobby-grid" id="poker-lobby-grid">
@@ -678,8 +677,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=55"></script>
-  <script defer src="app.js?v=55"></script>
-  <script defer src="t29.js?v=55"></script>
+  <script defer src="sound.js?v=56"></script>
+  <script defer src="app.js?v=56"></script>
+  <script defer src="t29.js?v=56"></script>
 </body>
 </html>
