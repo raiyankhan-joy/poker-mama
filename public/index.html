@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Real-Life Online Texas Hold'em</title>
-  <link rel="stylesheet" href="styles.css?v=46" />
+  <link rel="stylesheet" href="styles.css?v=48" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -158,28 +158,18 @@
           <div class="join-inline-row">
             <input id="room-code-input" class="room-code-input" type="text" maxlength="120" placeholder="ENTER ROOM CODE" />
             <button id="btn-join-room" class="btn btn-gold" title="Join table with Room Code">Join</button>
-            <button id="btn-watch-room" class="btn btn-watch-violet" title="Watch live table with Room Code">Watch</button>
           </div>
 
           <div class="live-tables-section">
             <div class="live-tables-header">
               <span class="online-pill" id="lobby-online-pill">
                 <span class="live-pulse-dot"></span>
-                <span id="lobby-online-text">Live Public Tables</span>
+                <span id="lobby-online-text">0 Online &bull; 0 Tables</span>
               </span>
-              <div class="live-tables-controls">
-                <div class="table-filter-tabs" id="table-filter-tabs" role="tablist">
-                  <button type="button" class="filter-tab active" data-filter="all">All</button>
-                  <button type="button" class="filter-tab" data-filter="open">Open</button>
-                  <button type="button" class="filter-tab" data-filter="live">Live</button>
-                </div>
-                <button id="btn-refresh-rooms" class="refresh-icon-btn" title="Refresh Live Tables" aria-label="Refresh Live Tables">↻</button>
-              </div>
             </div>
             <div id="live-tables-list" class="live-tables-list">
               <div class="empty-tables-msg">
-                <div class="empty-tables-icon">🃏</div>
-                <div>No active public tables right now.<br/>Create a room or hit <strong>Quick Match</strong> to deal!</div>
+                <div>No active tables right now.<br/>Create a room or enter a friend’s <strong>Room Code</strong> above.</div>
               </div>
             </div>
           </div>
@@ -714,8 +704,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=46"></script>
-  <script defer src="app.js?v=46"></script>
-  <script defer src="t29.js?v=46"></script>
+  <script defer src="sound.js?v=48"></script>
+  <script defer src="app.js?v=48"></script>
+  <script defer src="t29.js?v=48"></script>
 </body>
 </html>

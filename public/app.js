@@ -716,7 +716,7 @@
           : liveTableFilter === 'open'
             ? 'No open tables waiting right now.<br/>Switch to <strong>Live</strong> or create a new room!'
             : 'No live hands in progress right now.<br/>Create a room or enter a <strong>Room Code</strong> above!';
-      listEl.innerHTML = `<div class="empty-tables-msg"><div class="empty-tables-icon">🃏</div><div>${msg}</div></div>`;
+      listEl.innerHTML = `<div class="empty-tables-msg"><div>${msg}</div></div>`;
       return;
     }
 
