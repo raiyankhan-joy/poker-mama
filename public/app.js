@@ -115,13 +115,27 @@
   }
 
   // ================= WEBSOCKET =================
+  function getOrCreateDeviceId() {
+    try {
+      let id = localStorage.getItem('pooker_device_id');
+      if (!id) {
+        id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem('pooker_device_id', id);
+      }
+      return id;
+    } catch (_) {
+      return `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+  }
+  const myDeviceId = getOrCreateDeviceId();
+
   function connectWS() {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}`;
     ws = new WebSocket(wsUrl);
 
     ws.addEventListener('open', () => {
-      // Connected cleanly
+      send({ type: 'identify_device', deviceId: myDeviceId });
     });
 
     ws.addEventListener('message', (event) => {
@@ -197,6 +211,12 @@
           pushGameHistoryState(currentState.roomId);
         }
         scheduleRenderGameState(currentState);
+      } else if (msg.type === 'online_count') {
+        const onlineText = $('lobby-online-text');
+        if (onlineText && typeof msg.onlinePlayers === 'number') {
+          const tCount = typeof msg.activeTables === 'number' ? msg.activeTables : 0;
+          onlineText.textContent = `${msg.onlinePlayers} Online • ${tCount} ${tCount === 1 ? 'Table' : 'Tables'}`;
+        }
       } else if (msg.type === 'pong_latency') {
         const rtt = Math.max(1, Date.now() - (Number(msg.ts) || Date.now()));
         const pingEl = $('display-ping');

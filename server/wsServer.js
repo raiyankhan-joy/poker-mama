@@ -239,15 +239,15 @@ class WSServer extends EventEmitter {
   }
 
   getUniqueOnlineCount() {
-    const uniqueIps = new Set();
+    const uniqueDevices = new Set();
     for (const [id, client] of this.clients.entries()) {
       if (client.closed || client.socket.destroyed) {
         this.clients.delete(id);
       } else {
-        uniqueIps.add(client.ip || id);
+        uniqueDevices.add(client.deviceId || id);
       }
     }
-    return uniqueIps.size;
+    return uniqueDevices.size;
   }
 
   close() {

@@ -712,8 +712,20 @@ function serializeVoicePeers(room) {
   return list;
 }
 
+function broadcastOnlineCount() {
+  const onlinePlayers = wss.getUniqueOnlineCount();
+  const activeTables = getPublicRoomsList().length;
+  const payload = { type: 'online_count', onlinePlayers, activeTables };
+  for (const c of wss.clients.values()) {
+    if (!c.closed && !c.socket.destroyed) {
+      c.sendJSON(payload);
+    }
+  }
+}
+
 wss.on('connection', (client) => {
   client.sendJSON({ type: 'connected', clientId: client.id });
+  broadcastOnlineCount();
 
   client.on('message', (msg) => {
     if (!msg || typeof msg.type !== 'string') return;
@@ -723,6 +735,15 @@ wss.on('connection', (client) => {
     }
 
     switch (msg.type) {
+      case 'identify_device': {
+        const devId = String(msg.deviceId || '').trim().slice(0, 64);
+        if (devId) {
+          client.deviceId = devId;
+          broadcastOnlineCount();
+        }
+        break;
+      }
+
       case 'hb':
         break;
 
@@ -1524,6 +1545,7 @@ wss.on('connection', (client) => {
   client.on('close', () => {
     rateLimitMap.delete(client.id);
     leaveCurrentRoom(client);
+    broadcastOnlineCount();
   });
 });
 
