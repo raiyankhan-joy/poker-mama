@@ -31,28 +31,108 @@ const T29_RANKS = [
 const T29_BOT_NAMES = ['Karim 29', 'Nabila Ace', 'Tariq Trump', 'Rina Boss'];
 const T29_BOT_AVATARS = ['🦊', '🦁', '🦅', '👑'];
 
-function createShuffled29Deck() {
-  const deck = [];
-  for (const s of T29_SUITS) {
-    for (const r of T29_RANKS) {
-      deck.push({
-        code: `${r.label}${s.code}`,
-        suit: s.code,
-        symbol: s.symbol,
-        label: r.label,
-        power: r.power,
-        points: r.points
-      });
+/**
+ * Cryptographically Secure 32-Card Deck for 29 Card Game (mirrors Poker's CryptoDeck).
+ * Uses Node.js OS CSPRNG (crypto.randomInt / crypto.randomBytes):
+ *  - Pass 1: Unbiased CSPRNG Fisher-Yates shuffle
+ *  - Pass 2: Gilbert-Shannon-Reeds physical casino riffle + cryptographic random cut
+ *  - Pass 3: Final CSPRNG Fisher-Yates shuffle across all 32! permutations
+ *  - SHA-256 Commitment Hash + 256-bit Secret Salt (Provably Fair, zero predictability)
+ */
+class Crypto29Deck {
+  constructor() {
+    this.cards = [];
+    this.shuffleId = null;
+    this.commitmentHash = null;
+    this._salt = null;
+    this._initialOrder = [];
+    this.resetAndShuffle();
+  }
+
+  resetAndShuffle() {
+    this.cards = [];
+    for (const s of T29_SUITS) {
+      for (const r of T29_RANKS) {
+        this.cards.push({
+          code: `${r.label}${s.code}`,
+          suit: s.code,
+          symbol: s.symbol,
+          label: r.label,
+          power: r.power,
+          points: r.points
+        });
+      }
+    }
+
+    // Pass 1: CSPRNG Fisher-Yates
+    this._fisherYatesCSPRNG(this.cards);
+    // Pass 2: Casino riffle + cryptographic random cut
+    this._casinoRiffleAndCut(this.cards);
+    // Pass 3: Final CSPRNG Fisher-Yates for strict mathematical uniformity
+    this._fisherYatesCSPRNG(this.cards);
+
+    // Integrity assertion: strictly 32 unique cards
+    this._initialOrder = this.cards.map((c) => c.code);
+    if (new Set(this._initialOrder).size !== 32) {
+      throw new Error('29 Deck integrity failure: duplicate card detected');
+    }
+
+    this._salt = crypto.randomBytes(32).toString('hex');
+    this.shuffleId = crypto.randomBytes(6).toString('hex').toUpperCase();
+    this.commitmentHash = crypto
+      .createHash('sha256')
+      .update(`${this._initialOrder.join(',')}|${this._salt}`)
+      .digest('hex');
+  }
+
+  _fisherYatesCSPRNG(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = crypto.randomInt(0, i + 1);
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
     }
   }
-  // CSPRNG Fisher-Yates shuffle
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = crypto.randomInt(0, i + 1);
-    const tmp = deck[i];
-    deck[i] = deck[j];
-    deck[j] = tmp;
+
+  _casinoRiffleAndCut(arr) {
+    const mid = Math.floor(arr.length / 2) + crypto.randomInt(-3, 4);
+    const left = arr.slice(0, mid);
+    const right = arr.slice(mid);
+    const merged = [];
+    let l = 0;
+    let r = 0;
+    while (l < left.length || r < right.length) {
+      if (l >= left.length) {
+        merged.push(right[r++]);
+      } else if (r >= right.length) {
+        merged.push(left[l++]);
+      } else {
+        const total = (left.length - l) + (right.length - r);
+        const pick = crypto.randomInt(0, total);
+        if (pick < left.length - l) merged.push(left[l++]);
+        else merged.push(right[r++]);
+      }
+    }
+    const cutPoint = crypto.randomInt(6, arr.length - 6);
+    const cutDeck = merged.slice(cutPoint).concat(merged.slice(0, cutPoint));
+    for (let i = 0; i < arr.length; i++) {
+      arr[i] = cutDeck[i];
+    }
   }
-  return deck;
+
+  dealOne() {
+    if (this.cards.length === 0) throw new Error('29 Deck is empty');
+    return this.cards.pop();
+  }
+
+  getProof() {
+    return {
+      shuffleId: this.shuffleId,
+      commitmentHash: this.commitmentHash,
+      salt: this._salt,
+      deckOrder: [...this._initialOrder]
+    };
+  }
 }
 
 class TwentyNineGame {
@@ -73,7 +153,9 @@ class TwentyNineGame {
     this.teamScores = { A: 0, B: 0 };
 
     // Per-round state
-    this.deck = [];
+    this.deck = null;
+    this.shuffleMeta = null;
+    this.shuffleProof = null;
     this.highestBid = 0;
     this.highestBidderId = null;
     this.passedIds = new Set();
@@ -206,8 +288,16 @@ class TwentyNineGame {
     }
 
     this.roundNumber += 1;
-    this.dealerIndex = (this.dealerIndex + 1) % 4;
-    this.deck = createShuffled29Deck();
+    // Randomize initial dealer on Round #1 via CSPRNG so first bidder is never predictable!
+    this.dealerIndex = this.dealerIndex < 0
+      ? crypto.randomInt(0, 4)
+      : (this.dealerIndex + 1) % 4;
+    this.deck = new Crypto29Deck();
+    this.shuffleMeta = {
+      shuffleId: this.deck.shuffleId,
+      commitmentHash: this.deck.commitmentHash.slice(0, 16)
+    };
+    this.shuffleProof = null;
 
     // Deal first 4 cards to each player for Bidding
     for (const p of this.players) {
@@ -217,7 +307,7 @@ class TwentyNineGame {
     for (let c = 0; c < 4; c++) {
       for (let i = 0; i < 4; i++) {
         const seatIdx = (this.dealerIndex + 1 + i) % 4;
-        this.players[seatIdx].hand.push(this.deck.pop());
+        this.players[seatIdx].hand.push(this.deck.dealOne());
       }
     }
     this._sortAllHands();
@@ -326,8 +416,8 @@ class TwentyNineGame {
     for (let c = 0; c < 4; c++) {
       for (let i = 0; i < 4; i++) {
         const seatIdx = (this.dealerIndex + 1 + i) % 4;
-        if (this.deck.length > 0) {
-          this.players[seatIdx].hand.push(this.deck.pop());
+        if (this.deck && this.deck.cards.length > 0) {
+          this.players[seatIdx].hand.push(this.deck.dealOne());
         }
       }
     }
@@ -497,6 +587,7 @@ class TwentyNineGame {
 
   _finishRound() {
     this.trumpRevealed = true; // Always show trump at round end
+    this.shuffleProof = this.deck ? this.deck.getProof() : null;
     const bidder = this.players.find((p) => p.id === this.highestBidderId) || this.players[0];
     const bidTeam = bidder.team;
     const oppTeam = bidTeam === 'A' ? 'B' : 'A';
@@ -584,6 +675,8 @@ class TwentyNineGame {
       lastRoundSummary: this.lastRoundSummary,
       roundEndRevealEndsAt: this.roundEndRevealEndsAt,
       matchWinnerTeam: this.matchWinnerTeam,
+      shuffleMeta: this.shuffleMeta,
+      shuffleProof: this.shuffleProof,
       serverNow: Date.now(),
       players: this.players.map((p, idx) => ({
         id: p.id,
@@ -618,6 +711,7 @@ class TwentyNineGame {
 
 module.exports = {
   TwentyNineGame,
+  Crypto29Deck,
   T29_PHASES,
   T29_SUITS,
   T29_RANKS

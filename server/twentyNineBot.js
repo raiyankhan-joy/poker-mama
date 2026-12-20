@@ -1,12 +1,20 @@
+const crypto = require('crypto');
 const { T29_PHASES } = require('./twentyNineEngine');
 
+function pickRandomCSPRNG(arr) {
+  if (!arr || arr.length === 0) return null;
+  return arr[crypto.randomInt(0, arr.length)];
+}
+
 /**
- * Smart AI Bot for authentic 29 Card Game (Bidding, Trump Selection, and Trick Play).
+ * Smart, Unpredictable CSPRNG AI Bot for authentic 29 Card Game.
+ * Zero Math.random() — uses OS crypto.randomInt for human-like variation so
+ * opponents can never predict or exploit fixed bot patterns.
  */
 function decide29BotAction(game, bot) {
   if (!game || !bot) return null;
 
-  // 1) BIDDING (evaluates initial 4-card hand strength)
+  // 1) BIDDING (evaluates initial 4-card hand strength + subtle CSPRNG human variation)
   if (game.phase === T29_PHASES.BIDDING) {
     const minBid = game.highestBid > 0 ? game.highestBid + 1 : 16;
     if (minBid > 28) return { type: 'bid', action: 'pass' };
@@ -23,34 +31,34 @@ function decide29BotAction(game, bot) {
     }
     const maxSuitCount = Math.max(...Object.values(suitCounts));
 
-    // Estimate comfortable maximum bid
+    // Estimate comfortable maximum bid + CSPRNG personality jitter (-1, 0, or +1)
     let maxWilling = 15;
     if (jacks >= 2 && maxSuitCount >= 2) maxWilling = 20;
     else if (jacks >= 1 && (nines >= 1 || maxSuitCount >= 3)) maxWilling = 18;
     else if (pts >= 5 || maxSuitCount >= 3) maxWilling = 17;
     else if (pts >= 3 && game.highestBid === 0) maxWilling = 16;
 
-    if (minBid <= maxWilling) {
+    const jitter = crypto.randomInt(0, 100);
+    if (jitter < 22) maxWilling += 1;      // occasional confident push
+    else if (jitter > 82) maxWilling -= 1; // occasional cautious pass
+
+    if (minBid <= Math.min(24, maxWilling)) {
       return { type: 'bid', action: 'bid', amount: minBid };
     }
     return { type: 'bid', action: 'pass' };
   }
 
-  // 2) CHOOSE TRUMP (pick suit with highest combined count + point power)
+  // 2) CHOOSE TRUMP (pick strongest suit with CSPRNG tie-break)
   if (game.phase === T29_PHASES.CHOOSE_TRUMP) {
     const scores = { S: 0, H: 0, D: 0, C: 0 };
     for (const c of bot.hand) {
       scores[c.suit] += 3 + c.power * 0.6 + c.points * 1.5;
     }
-    let bestSuit = 'S';
-    let bestVal = -1;
-    for (const [s, val] of Object.entries(scores)) {
-      if (val > bestVal) {
-        bestVal = val;
-        bestSuit = s;
-      }
-    }
-    return { type: 'set_trump', suit: bestSuit };
+    const maxVal = Math.max(...Object.values(scores));
+    const topSuits = Object.entries(scores)
+      .filter(([, val]) => val >= maxVal - 0.5)
+      .map(([s]) => s);
+    return { type: 'set_trump', suit: pickRandomCSPRNG(topSuits) || 'S' };
   }
 
   // 3) PLAYING TRICK
@@ -60,17 +68,19 @@ function decide29BotAction(game, bot) {
     const legalCards = bot.hand.filter((c) => legalCodes.includes(c.code));
     if (legalCards.length === 0) return null;
 
-    // Leading a trick: play strong Jack or safe low card
+    // Leading a trick: mix strong Jacks and safe low probes unpredictably
     if (trick.length === 0) {
       const nonTrumps = game.trumpRevealed
         ? legalCards.filter((c) => c.suit !== game.trumpSuit)
         : legalCards;
       const pool = nonTrumps.length > 0 ? nonTrumps : legalCards;
-      const jack = pool.find((c) => c.label === 'J');
-      if (jack) return { type: 'play_card', cardCode: jack.code };
-      // Otherwise lead lowest non-point card to probe
+      const jacks = pool.filter((c) => c.label === 'J');
+      if (jacks.length > 0 && crypto.randomInt(0, 100) < 75) {
+        return { type: 'play_card', cardCode: pickRandomCSPRNG(jacks).code };
+      }
       const sortedLow = [...pool].sort((a, b) => a.points - b.points || a.power - b.power);
-      return { type: 'play_card', cardCode: sortedLow[0].code };
+      const lowCandidates = sortedLow.slice(0, Math.min(2, sortedLow.length));
+      return { type: 'play_card', cardCode: pickRandomCSPRNG(lowCandidates).code };
     }
 
     // Check who is currently winning the trick
