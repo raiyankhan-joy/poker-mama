@@ -366,6 +366,13 @@
     } catch (_) {}
   });
 
+  playerNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      playerNameInput.blur();
+    }
+  });
+
   document.querySelectorAll('#avatar-picker .av-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.avatar === selectedAvatar);
     btn.addEventListener('click', () => {

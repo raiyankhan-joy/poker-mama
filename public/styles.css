@@ -5286,7 +5286,24 @@ body {
   }
 
   .player-name-bar {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start;
     max-width: 100%;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .player-name-bar label {
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+
+  .player-name-bar input {
+    flex: 1 1 auto;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+    font-size: 16px !important; /* Prevents iOS Safari auto-zoom on tap */
     padding: 9px 12px;
   }
 
