@@ -212,10 +212,13 @@
         }
         scheduleRenderGameState(currentState);
       } else if (msg.type === 'online_count') {
-        const onlineText = $('lobby-online-text');
-        if (onlineText && typeof msg.onlinePlayers === 'number') {
+        if (typeof msg.onlinePlayers === 'number') {
           const tCount = typeof msg.activeTables === 'number' ? msg.activeTables : 0;
-          onlineText.textContent = `${msg.onlinePlayers} Online • ${tCount} ${tCount === 1 ? 'Table' : 'Tables'}`;
+          const label = `${msg.onlinePlayers} Online • ${tCount} ${tCount === 1 ? 'Table' : 'Tables'}`;
+          const onlineText = $('lobby-online-text');
+          if (onlineText) onlineText.textContent = label;
+          const t29OnlineText = $('t29-online-text');
+          if (t29OnlineText) t29OnlineText.textContent = label;
         }
       } else if (msg.type === 'pong_latency') {
         const rtt = Math.max(1, Date.now() - (Number(msg.ts) || Date.now()));
@@ -808,10 +811,11 @@
       const res = await fetch('/api/rooms');
       const data = await res.json();
       lastLiveRoomsData = Array.isArray(data.rooms) ? data.rooms : [];
-      if (onlineTextEl) {
-        const count = lastLiveRoomsData.length;
-        onlineTextEl.textContent = `${data.onlinePlayers || 1} Online • ${count} ${count === 1 ? 'Table' : 'Tables'}`;
-      }
+      const count = lastLiveRoomsData.length;
+      const onlineLabel = `${data.onlinePlayers || 1} Online • ${count} ${count === 1 ? 'Table' : 'Tables'}`;
+      if (onlineTextEl) onlineTextEl.textContent = onlineLabel;
+      const t29OnlineTextEl = $('t29-online-text');
+      if (t29OnlineTextEl) t29OnlineTextEl.textContent = onlineLabel;
       renderLiveTablesList();
     } catch (_) {
       // ignore transient network errors
