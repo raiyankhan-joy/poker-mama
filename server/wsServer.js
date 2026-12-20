@@ -211,6 +211,9 @@ class WSServer extends EventEmitter {
         socket.remoteAddress ||
         clientId;
       client.ip = String(rawFwd).trim().replace(/^::ffff:/i, '') || clientId;
+      client.userAgent = String(req.headers['user-agent'] || '').slice(0, 180);
+      client.connectedAt = Date.now();
+      client.playerName = '';
       this.clients.set(clientId, client);
 
       client.on('close', () => {

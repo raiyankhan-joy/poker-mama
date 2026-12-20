@@ -437,6 +437,312 @@ async function resolveIceServers() {
   return cachedIceServers;
 }
 
+// ================= ADMIN LIVE MONITOR & LOGS (SECRET-KEY ONLY) =================
+const ADMIN_SECRET = process.env.ADMIN_SECRET || 'PM-ADMIN-29X9-JOY';
+const ADMIN_LOGS = [];
+const MAX_ADMIN_LOGS = 200;
+
+function pushAdminLog(type, client, detail = '') {
+  ADMIN_LOGS.unshift({
+    ts: Date.now(),
+    time: new Date().toISOString(),
+    type,
+    ip: client?.ip || '—',
+    playerName: client?.playerName || 'Lobby Visitor',
+    deviceId: client?.deviceId ? String(client.deviceId).slice(0, 12) : '—',
+    detail: String(detail || '').slice(0, 140)
+  });
+  if (ADMIN_LOGS.length > MAX_ADMIN_LOGS) {
+    ADMIN_LOGS.length = MAX_ADMIN_LOGS;
+  }
+}
+
+function parseDeviceLabel(ua) {
+  const s = String(ua || '');
+  if (!s) return 'Unknown';
+  if (/PokerMamaAndroid|wv\)/i.test(s) && /Android/i.test(s)) return 'Android App';
+  if (/Electron/i.test(s)) return /Mac/i.test(s) ? 'Mac App' : 'Windows App';
+  if (/iPhone/i.test(s)) return 'iPhone';
+  if (/iPad/i.test(s)) return 'iPad';
+  if (/Android/i.test(s)) return 'Android Browser';
+  if (/Macintosh|Mac OS/i.test(s)) return 'macOS Browser';
+  if (/Windows/i.test(s)) return 'Windows Browser';
+  if (/Linux/i.test(s)) return 'Linux Browser';
+  return 'Web Client';
+}
+
+function isAdminAuthorized(req) {
+  let provided = '';
+  if (typeof req.headers['x-admin-key'] === 'string') {
+    provided = req.headers['x-admin-key'].trim();
+  } else if (typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ')) {
+    provided = req.headers.authorization.slice(7).trim();
+  } else {
+    try {
+      const parsed = new URL(req.url || '/', 'http://localhost');
+      provided = (parsed.searchParams.get('key') || '').trim();
+    } catch (_) {}
+  }
+  if (!provided || !ADMIN_SECRET) return false;
+  const a = crypto.createHash('sha256').update(provided).digest();
+  const b = crypto.createHash('sha256').update(ADMIN_SECRET).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+function buildAdminLiveSnapshot() {
+  const now = Date.now();
+  const onlineUsers = [];
+  for (const [sockId, c] of wss.clients.entries()) {
+    if (c.closed || c.socket.destroyed) continue;
+    const sess = socketSessionMap.get(sockId);
+    let location = 'Lobby';
+    let resolvedName = c.playerName || '';
+    if (sess && sess.roomId) {
+      const room = rooms.get(sess.roomId);
+      const modeTag = room?.gameType === '29' ? '29' : 'Poker';
+      location = `${modeTag} Room ${sess.roomId}`;
+      if (room?.game?.players) {
+        const pl = room.game.players.find((p) => p.id === sess.playerId);
+        if (pl?.name) resolvedName = pl.name;
+      }
+    }
+    onlineUsers.push({
+      socketId: sockId.slice(0, 8),
+      playerName: resolvedName || 'Lobby Visitor',
+      ip: c.ip || '—',
+      deviceId: c.deviceId ? String(c.deviceId).slice(0, 14) : '—',
+      deviceLabel: parseDeviceLabel(c.userAgent),
+      location,
+      connectedAt: c.connectedAt || now,
+      onlineSeconds: Math.max(0, Math.floor((now - (c.connectedAt || now)) / 1000))
+    });
+  }
+
+  const activeRooms = [];
+  for (const [roomId, room] of rooms.entries()) {
+    const players = (room.game?.players || []).map((p) => ({
+      name: p.name,
+      isBot: Boolean(p.isBot),
+      team: p.team || null
+    }));
+    activeRooms.push({
+      roomId,
+      gameType: room.gameType === '29' ? '29' : 'Poker',
+      phase: room.game?.phase || 'LOBBY',
+      humanCount: room.clients ? room.clients.size : 0,
+      players
+    });
+  }
+
+  return {
+    serverTime: new Date().toISOString(),
+    uptimeSeconds: Math.floor(process.uptime()),
+    uniqueOnline: wss.getUniqueOnlineCount(),
+    totalSockets: onlineUsers.length,
+    onlineUsers,
+    activeRooms,
+    logs: ADMIN_LOGS.slice(0, 150)
+  };
+}
+
+const ADMIN_DASHBOARD_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>POKER MAMA — Admin Live Monitor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d14; color: #f1f5f9; min-height: 100vh; padding: 20px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .login-box { max-width: 380px; margin: 12vh auto; background: #111827; border: 1px solid #263244; border-radius: 14px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+    .login-box h1 { font-size: 1.2rem; color: #f4c95d; margin-bottom: 6px; }
+    .login-box p { font-size: 0.82rem; color: #94a3b8; margin-bottom: 16px; }
+    input { width: 100%; padding: 11px 13px; border-radius: 9px; border: 1px solid #334155; background: #0b111b; color: #fff; font-size: 0.92rem; margin-bottom: 12px; }
+    button { padding: 9px 15px; border-radius: 9px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    button.gold { background: linear-gradient(135deg, #f4c95d, #d49b27); color: #161005; border: none; }
+    button.active { background: #1d4ed8; border-color: #60a5fa; }
+    .err { color: #f87171; font-size: 0.8rem; margin-top: 8px; min-height: 18px; }
+    .hidden { display: none !important; }
+    .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
+    .head h2 { font-size: 1.15rem; color: #f4c95d; }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .stat { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 10px 16px; min-width: 130px; }
+    .stat span { display: block; font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; }
+    .stat strong { font-size: 1.25rem; color: #fff; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+    .card-title { padding: 11px 16px; font-size: 0.86rem; font-weight: 700; background: #0f172a; border-bottom: 1px solid #1f2937; color: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #1f2937; }
+    th { color: #94a3b8; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #93c5fd; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: rgba(16,185,129,.18); color: #6ee7b7; }
+    .pill.room { background: rgba(244,201,93,.16); color: #fde68a; }
+    .pill.log { background: rgba(56,189,248,.16); color: #7dd3fc; }
+    .scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="login-view" class="login-box">
+      <h1>Admin Live Monitor</h1>
+      <p>Enter your secret Admin Key to view live online players, IP addresses, and server logs.</p>
+      <input id="key-input" type="password" placeholder="Admin Secret Key" autocomplete="off" />
+      <button id="btn-login" class="gold" style="width:100%">Unlock Admin Panel</button>
+      <div id="login-err" class="err"></div>
+    </div>
+
+    <div id="dash-view" class="hidden">
+      <div class="head">
+        <h2>POKER MAMA &bull; Admin Live Monitor &amp; Logs</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span id="last-sync" style="font-size:.76rem;color:#94a3b8"></span>
+          <button id="btn-refresh">Refresh</button>
+          <button id="btn-logout">Lock</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span>Unique Online</span><strong id="st-online">0</strong></div>
+        <div class="stat"><span>Active Sockets</span><strong id="st-sockets">0</strong></div>
+        <div class="stat"><span>Active Rooms</span><strong id="st-rooms">0</strong></div>
+        <div class="stat"><span>Server Uptime</span><strong id="st-uptime">0s</strong></div>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-live" class="active">Live Online &amp; IPs</button>
+        <button id="tab-logs">Logs Tab</button>
+      </div>
+
+      <div id="pane-live">
+        <div class="card">
+          <div class="card-title">Connected Players (Live)</div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Player Name</th><th>IP Address</th><th>Device</th><th>Location</th><th>Online For</th></tr></thead>
+              <tbody id="tbl-users"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Active Tables (Poker &amp; 29)</div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Room Code</th><th>Game</th><th>Phase</th><th>Players</th></tr></thead>
+              <tbody id="tbl-rooms"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="pane-logs" class="hidden">
+        <div class="card">
+          <div class="card-title">Recent Server Activity Logs (Last 150 Events)</div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Time</th><th>Event</th><th>Player</th><th>IP Address</th><th>Details</th></tr></thead>
+              <tbody id="tbl-logs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmtSec = (s) => s < 60 ? s + 's' : Math.floor(s/60) + 'm ' + (s%60) + 's';
+    let adminKey = sessionStorage.getItem('pm_admin_key') || '';
+    let pollTimer = null;
+
+    async function loadLive() {
+      if (!adminKey) return;
+      const resp = await fetch('/api/admin/live', { headers: { 'x-admin-key': adminKey } });
+      if (resp.status === 401) {
+        sessionStorage.removeItem('pm_admin_key');
+        adminKey = '';
+        if (pollTimer) clearInterval(pollTimer);
+        document.getElementById('dash-view').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('login-err').textContent = 'Invalid Admin Secret Key.';
+        return;
+      }
+      const d = await resp.json();
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('dash-view').classList.remove('hidden');
+      document.getElementById('st-online').textContent = d.uniqueOnline;
+      document.getElementById('st-sockets').textContent = d.totalSockets;
+      document.getElementById('st-rooms').textContent = (d.activeRooms || []).length;
+      document.getElementById('st-uptime').textContent = fmtSec(d.uptimeSeconds || 0);
+      document.getElementById('last-sync').textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+      const uRows = (d.onlineUsers || []).map((u) =>
+        '<tr><td><strong>' + esc(u.playerName) + '</strong></td>' +
+        '<td class="mono">' + esc(u.ip) + '</td>' +
+        '<td>' + esc(u.deviceLabel) + '</td>' +
+        '<td><span class="pill ' + (u.location === 'Lobby' ? '' : 'room') + '">' + esc(u.location) + '</span></td>' +
+        '<td>' + fmtSec(u.onlineSeconds) + '</td></tr>'
+      ).join('') || '<tr><td colspan="5" style="color:#64748b">No connected users right now.</td></tr>';
+      document.getElementById('tbl-users').innerHTML = uRows;
+
+      const rRows = (d.activeRooms || []).map((r) =>
+        '<tr><td class="mono">' + esc(r.roomId) + '</td><td>' + esc(r.gameType) + '</td><td>' + esc(r.phase) + '</td><td>' +
+        (r.players || []).map((p) => esc(p.name) + (p.isBot ? ' (Bot)' : '')).join(', ') + '</td></tr>'
+      ).join('') || '<tr><td colspan="4" style="color:#64748b">No active tables right now.</td></tr>';
+      document.getElementById('tbl-rooms').innerHTML = rRows;
+
+      const lRows = (d.logs || []).map((l) =>
+        '<tr><td class="mono">' + esc(new Date(l.ts).toLocaleTimeString()) + '</td>' +
+        '<td><span class="pill log">' + esc(l.type) + '</span></td>' +
+        '<td>' + esc(l.playerName) + '</td>' +
+        '<td class="mono">' + esc(l.ip) + '</td>' +
+        '<td>' + esc(l.detail) + '</td></tr>'
+      ).join('') || '<tr><td colspan="5" style="color:#64748b">No logs yet.</td></tr>';
+      document.getElementById('tbl-logs').innerHTML = lRows;
+    }
+
+    document.getElementById('btn-login').onclick = () => {
+      const k = document.getElementById('key-input').value.trim();
+      if (!k) return;
+      adminKey = k;
+      sessionStorage.setItem('pm_admin_key', k);
+      document.getElementById('login-err').textContent = '';
+      loadLive();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(loadLive, 5000);
+    };
+    document.getElementById('key-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btn-login').click();
+    });
+    document.getElementById('btn-refresh').onclick = loadLive;
+    document.getElementById('btn-logout').onclick = () => {
+      sessionStorage.removeItem('pm_admin_key');
+      adminKey = '';
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById('dash-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    };
+    document.getElementById('tab-live').onclick = () => {
+      document.getElementById('tab-live').classList.add('active');
+      document.getElementById('tab-logs').classList.remove('active');
+      document.getElementById('pane-live').classList.remove('hidden');
+      document.getElementById('pane-logs').classList.add('hidden');
+    };
+    document.getElementById('tab-logs').onclick = () => {
+      document.getElementById('tab-logs').classList.add('active');
+      document.getElementById('tab-live').classList.remove('active');
+      document.getElementById('pane-logs').classList.remove('hidden');
+      document.getElementById('pane-live').classList.add('hidden');
+    };
+    if (adminKey) {
+      loadLive();
+      pollTimer = setInterval(loadLive, 5000);
+    }
+  </script>
+</body>
+</html>`;
+
 // ================= HTTP + REST API SERVER =================
 const httpServer = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
@@ -485,6 +791,24 @@ const httpServer = http.createServer(async (req, res) => {
   if (urlPath === '/api/ice-config' && method === 'GET') {
     const cfg = await resolveIceServers();
     return sendJSON(res, 200, cfg);
+  }
+
+  // 1c) Admin-Only Secret-Key Live Monitor & Logs Dashboard (zero links in public UI)
+  if (urlPath === '/admin' && method === 'GET') {
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'X-Robots-Tag': 'noindex, nofollow'
+    });
+    res.end(ADMIN_DASHBOARD_HTML);
+    return;
+  }
+
+  if (urlPath === '/api/admin/live' && method === 'GET') {
+    if (!isAdminAuthorized(req)) {
+      return sendJSON(res, 401, { error: 'Unauthorized: invalid or missing Admin Secret Key.' });
+    }
+    return sendJSON(res, 200, buildAdminLiveSnapshot());
   }
 
   // 2) Live Public Tables API (for Online Browser & Matchmaking)
@@ -740,6 +1064,7 @@ function broadcastOnlineCount() {
 
 wss.on('connection', (client) => {
   client.sendJSON({ type: 'connected', clientId: client.id });
+  pushAdminLog('connect', client, parseDeviceLabel(client.userAgent));
   broadcastOnlineCount();
 
   client.on('message', (msg) => {
@@ -749,12 +1074,19 @@ wss.on('connection', (client) => {
       return;
     }
 
+    if (typeof msg.playerName === 'string' && msg.playerName.trim()) {
+      client.playerName = msg.playerName.trim().slice(0, 24);
+    }
+
     switch (msg.type) {
       case 'identify_device': {
         const devId = String(msg.deviceId || '').trim().slice(0, 64);
         if (devId) {
           client.deviceId = devId;
           broadcastOnlineCount();
+        }
+        if (client.playerName) {
+          pushAdminLog('online', client, `Lobby (${parseDeviceLabel(client.userAgent)})`);
         }
         break;
       }
@@ -769,15 +1101,18 @@ wss.on('connection', (client) => {
 
       case 'create_room': {
         if (msg.gameType === '29') {
-          createNew29RoomForClient(client, msg);
+          const r = createNew29RoomForClient(client, msg);
+          pushAdminLog('create_29', client, `Created 29 Room ${r?.roomId || ''}`);
         } else {
-          createNewRoomForClient(client, msg);
+          const r = createNewRoomForClient(client, msg);
+          pushAdminLog('create_poker', client, `Created Poker Room ${r?.roomId || ''}`);
         }
         break;
       }
 
       case 't29_create_room': {
-        createNew29RoomForClient(client, msg);
+        const r = createNew29RoomForClient(client, msg);
+        pushAdminLog('create_29', client, `Created 29 Room ${r?.roomId || ''}`);
         break;
       }
 
@@ -865,6 +1200,7 @@ wss.on('connection', (client) => {
         }
 
         leaveCurrentRoom(client);
+        pushAdminLog('join_room', client, `Joined ${room.gameType === '29' ? '29' : 'Poker'} Room ${roomId}`);
         const playerId = client.id;
         const result = room.game.addPlayer({ id: playerId, name: playerName, isBot: false, avatar: playerAvatar });
         if (result.error) {
@@ -1333,6 +1669,7 @@ wss.on('connection', (client) => {
           return;
         }
         const { room, playerId } = ctx;
+        pushAdminLog('voice_join', client, `Joined Voice in Room ${ctx.roomId}`);
         if (!room.voicePeers) room.voicePeers = new Map();
         const existingPeers = [...room.voicePeers.keys()].filter((id) => id !== playerId);
         room.voicePeers.set(playerId, { muted: false });
@@ -1592,6 +1929,7 @@ wss.on('connection', (client) => {
       }
 
       case 'leave_room': {
+        pushAdminLog('leave_room', client, 'Left table to Lobby');
         leaveCurrentRoom(client);
         client.sendJSON({ type: 'left_room' });
         break;
@@ -1603,6 +1941,7 @@ wss.on('connection', (client) => {
   });
 
   client.on('close', () => {
+    pushAdminLog('disconnect', client, 'Disconnected');
     rateLimitMap.delete(client.id);
     leaveCurrentRoom(client);
     broadcastOnlineCount();

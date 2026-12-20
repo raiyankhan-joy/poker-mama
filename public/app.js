@@ -140,7 +140,11 @@
     ws = new WebSocket(wsUrl);
 
     ws.addEventListener('open', () => {
-      send({ type: 'identify_device', deviceId: myDeviceId });
+      send({
+        type: 'identify_device',
+        deviceId: myDeviceId,
+        playerName: (playerNameInput?.value || '').trim().slice(0, 24)
+      });
     });
 
     ws.addEventListener('message', (event) => {
