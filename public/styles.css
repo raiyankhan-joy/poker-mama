@@ -4596,13 +4596,13 @@ button:active:not(:disabled),
   line-height: 1.45;
 }
 
-/* 29 Table Screen */
+/* 29 Table Screen — Bespoke Luxury Mahogany & Emerald Oval Casino Table (v65) */
 .t29-screen {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: var(--app-vh, 100dvh);
   overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #0d221c 0%, #060b14 75%);
+  background: radial-gradient(circle at 50% 42%, #0e261f 0%, #060b14 75%);
 }
 
 .t29-arena {
@@ -4611,64 +4611,91 @@ button:active:not(:disabled),
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 16px;
+  padding: 40px 84px 36px;
   position: relative;
+  overflow: hidden;
 }
 
-.t29-table-felt {
+.t29-table-shell {
   position: relative;
   width: min(860px, 100%);
-  height: 100%;
-  max-height: 460px;
-  border-radius: 36px;
-  background: radial-gradient(ellipse at center, #136f4a 0%, #0a442d 65%, #052518 100%);
-  border: 4px solid rgba(245, 197, 66, 0.45);
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 18px 44px rgba(0, 0, 0, 0.65);
+  height: min(410px, 100%);
+  min-height: 210px;
+}
+
+.t29-felt {
   overflow: hidden;
 }
 
 .t29-seat {
   position: absolute;
-  z-index: 6;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.t29-pos-top { top: 10px; left: 50%; transform: translateX(-50%); }
-.t29-pos-bottom { bottom: 10px; left: 50%; transform: translateX(-50%); }
-.t29-pos-left { left: 12px; top: 50%; transform: translateY(-50%); }
-.t29-pos-right { right: 12px; top: 50%; transform: translateY(-50%); }
+.t29-pos-top { top: 0%; left: 50%; transform: translate(-50%, -44%); }
+.t29-pos-bottom { bottom: 0%; left: 50%; transform: translate(-50%, 42%); }
+.t29-pos-left { left: 0%; top: 50%; transform: translate(-44%, -50%); }
+.t29-pos-right { right: 0%; top: 50%; transform: translate(44%, -50%); }
+
+.t29-fan-backs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: -8px;
+}
+
+.t29-mini-back {
+  width: 24px;
+  height: 34px;
+  border-radius: 4px;
+  margin-left: -10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.t29-mini-back:first-child {
+  margin-left: 0;
+}
 
 .t29-seat-card {
-  min-width: 132px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(9, 15, 26, 0.9);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  min-width: 138px;
+  padding: 7px 11px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(20, 29, 41, 0.96) 0%, rgba(11, 17, 27, 0.96) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: #f8fafc;
   font-size: 0.76rem;
 }
 
-.t29-seat-card.team-a { border-left: 3px solid #34d399; }
-.t29-seat-card.team-b { border-left: 3px solid #f87171; }
+.t29-seat-card.team-a { border-left: 3px solid #188c66; }
+.t29-seat-card.team-b { border-left: 3px solid #d9534f; }
 .t29-seat-card.active-turn {
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.5);
+  box-shadow: 0 0 0 2px rgba(229, 184, 75, 0.55), 0 8px 22px rgba(0, 0, 0, 0.55);
 }
 
 .t29-seat-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   font-weight: 800;
 }
 
 .t29-team-badge {
-  font-size: 0.62rem;
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  font-size: 0.6rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
+
+.t29-team-badge.a { background: rgba(24, 140, 102, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+.t29-team-badge.b { background: rgba(217, 83, 79, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
 
 .t29-seat-meta {
   display: flex;
@@ -4679,8 +4706,13 @@ button:active:not(:disabled),
 }
 
 .t29-seat-act {
-  margin-top: 3px;
-  font-size: 0.68rem;
+  margin-top: 4px;
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(229, 184, 75, 0.16);
+  border: 1px solid rgba(229, 184, 75, 0.35);
+  font-size: 0.66rem;
   font-weight: 800;
   color: #fde68a;
 }
@@ -4692,7 +4724,45 @@ button:active:not(:disabled),
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   pointer-events: none;
+  z-index: 4;
+}
+
+.t29-center-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(6, 12, 20, 0.62);
+  border: 1px solid rgba(229, 184, 75, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+}
+
+.t29-hud-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.t29-hud-lbl {
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+}
+
+.t29-hud-chip strong {
+  font-size: 0.86rem;
+  color: #f8fafc;
+}
+
+.t29-hud-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .t29-last-trick-bar {
@@ -4808,10 +4878,12 @@ button:active:not(:disabled),
 }
 
 .t29-card {
-  width: 54px;
-  height: 76px;
+  width: 60px;
+  height: 84px;
   flex-shrink: 0;
   position: relative;
+  border-radius: 7px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
 }
 
 .t29-card.t29-playable {
@@ -5327,17 +5399,32 @@ body {
   }
 
   .t29-arena {
-    padding: 8px 8px;
+    padding: 36px 46px 32px;
   }
 
-  .t29-table-felt {
-    border-radius: 22px;
-    border-width: 3px;
+  .t29-table-shell {
+    width: 100%;
+    height: min(300px, 100%);
+    min-height: 175px;
+  }
+
+  .t29-mini-back {
+    width: 18px;
+    height: 25px;
+  }
+
+  .t29-center-hud {
+    gap: 8px;
+    padding: 4px 10px;
+  }
+
+  .t29-hud-chip strong {
+    font-size: 0.74rem;
   }
 
   .t29-trick-zone {
     width: 160px;
-    height: 120px;
+    height: 112px;
   }
 
   .t29-my-hand {
@@ -5391,7 +5478,28 @@ body {
 /* Mobile Landscape Safe-Area Insets for 29 Table (Notch / Dynamic Island / Gesture Bar) */
 @media (max-height: 540px) and (orientation: landscape) {
   .t29-arena {
-    padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+    padding: 28px max(56px, env(safe-area-inset-right)) 26px max(56px, env(safe-area-inset-left));
+  }
+
+  .t29-table-shell {
+    width: min(620px, 100%);
+    height: 100%;
+    max-height: 205px;
+    min-height: 125px;
+  }
+
+  .t29-mini-back {
+    width: 16px;
+    height: 22px;
+  }
+
+  .t29-center-hud {
+    gap: 8px;
+    padding: 3px 10px;
+  }
+
+  .t29-hud-chip strong {
+    font-size: 0.72rem;
   }
 
   .t29-dock {

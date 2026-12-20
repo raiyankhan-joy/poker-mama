@@ -231,6 +231,21 @@
       }
     }
 
+    // Center Felt HUD Medallion
+    const hudBid = $('t29-hud-bid');
+    if (hudBid) hudBid.textContent = state.highestBid > 0 ? `${state.highestBid}` : '—';
+    const hudTrump = $('t29-hud-trump');
+    if (hudTrump) {
+      if (state.trumpSuit) {
+        const isRed = state.trumpSuit === 'H' || state.trumpSuit === 'D';
+        hudTrump.innerHTML = `<span style="color:${isRed ? '#f87171' : '#fde68a'}">${escapeHtml(state.trumpSymbol)}</span>${state.trumpRevealed ? '' : ' 🔒'}`;
+      } else {
+        hudTrump.textContent = state.phase === 'PLAYING' ? '🔒' : '—';
+      }
+    }
+    const hudPts = $('t29-hud-pts');
+    if (hudPts) hudPts.textContent = `A ${state.roundPoints.A} : ${state.roundPoints.B} B`;
+
     // Rotate 4 players so viewer is always at Bottom (index 0: Bottom, 1: Left, 2: Top/Partner, 3: Right)
     const myIdx = state.players.findIndex((p) => p.id === t29MyId);
     const ordered = [];
@@ -251,15 +266,21 @@
       }
       const isMe = p.id === t29MyId;
       const roleTag = isMe ? 'You' : slotIdx === 2 ? 'Partner' : posLabels[slotIdx];
+      // Show realistic fanned card backs for other players
+      const backCount = !isMe ? Math.min(4, p.cardCount || 0) : 0;
+      const backsHtml = backCount > 0
+        ? `<div class="t29-fan-backs">${'<div class="card-back t29-mini-back"></div>'.repeat(backCount)}</div>`
+        : '';
       el.innerHTML = `
+        ${backsHtml}
         <div class="t29-seat-card ${p.isCurrentTurn ? 'active-turn' : ''} ${p.team === 'A' ? 'team-a' : 'team-b'}">
           <div class="t29-seat-top">
-            <span class="t29-seat-name">${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</span>
-            <span class="t29-team-badge">Team ${p.team}</span>
+            <span class="t29-seat-name">${escapeHtml(p.name)}</span>
+            <span class="t29-team-badge ${p.team === 'A' ? 'a' : 'b'}">Team ${p.team}</span>
           </div>
           <div class="t29-seat-meta">
-            <span>${roleTag}${p.isBidder ? ' • Caller' : ''}</span>
-            <span>🃏 ${p.cardCount}</span>
+            <span>${roleTag}${p.isBidder ? ' &bull; Caller' : ''}</span>
+            <span>${p.cardCount} cards</span>
           </div>
           ${p.lastAction ? `<div class="t29-seat-act">${escapeHtml(p.lastAction)}</div>` : ''}
         </div>

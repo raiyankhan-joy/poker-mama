@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Online Texas Hold'em &amp; 29 Card Game</title>
-  <link rel="stylesheet" href="styles.css?v=64" />
+  <link rel="stylesheet" href="styles.css?v=65" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -493,53 +493,76 @@
     </header>
 
     <main class="t29-arena">
-      <div class="t29-table-felt">
+      <div class="t29-table-shell">
+        <div class="table-rail"></div>
+        <div class="table-felt t29-felt">
+          <div class="felt-inner-ring"></div>
+          <div class="felt-watermark">POKER MAMA &bull; 29 CARD GAME</div>
+
+          <div class="t29-center-cluster">
+            <div class="t29-center-hud" id="t29-center-hud">
+              <div class="t29-hud-chip">
+                <span class="t29-hud-lbl">CALL</span>
+                <strong id="t29-hud-bid">—</strong>
+              </div>
+              <div class="t29-hud-divider"></div>
+              <div class="t29-hud-chip">
+                <span class="t29-hud-lbl">TRUMP</span>
+                <strong id="t29-hud-trump">🔒</strong>
+              </div>
+              <div class="t29-hud-divider"></div>
+              <div class="t29-hud-chip">
+                <span class="t29-hud-lbl">POINTS</span>
+                <strong id="t29-hud-pts">A 0 : 0 B</strong>
+              </div>
+            </div>
+            <div id="t29-last-trick-bar" class="t29-last-trick-bar hidden"></div>
+            <div id="t29-trick-zone" class="t29-trick-zone"></div>
+          </div>
+
+          <!-- 29 Waiting Room Overlay -->
+          <div id="t29-waiting-overlay" class="table-overlay hidden">
+            <div class="overlay-box t29-wait-box">
+              <h3>29 Waiting Room</h3>
+              <p>
+                Room Code <strong id="t29-wait-code" class="highlight-code">------</strong>
+                <button type="button" id="btn-t29-copy-code" class="t29-copy-btn">Copy Link</button>
+              </p>
+              <div class="overlay-stats">
+                <span>Players: <strong id="t29-wait-count">1/4</strong></span>
+                <span>Host pairs Team A vs Team B</span>
+              </div>
+
+              <!-- Live Team A vs Team B Pair Picker (Host can swap any player!) -->
+              <div id="t29-team-picker" class="t29-team-picker"></div>
+
+              <div id="t29-host-controls" class="overlay-actions">
+                <button id="btn-t29-add-bot" class="btn btn-sapphire">+ Add Bot</button>
+                <button id="btn-t29-remove-bot" class="btn btn-outline">- Bot</button>
+                <button id="btn-t29-random-pairs" class="btn btn-outline">Shuffle Teams</button>
+                <button id="btn-t29-start" class="btn btn-gold">▶ Start 29 Match</button>
+              </div>
+              <p id="t29-nonhost-msg" class="wait-msg hidden">Waiting for the host to pair teams &amp; start the 29 match...</p>
+            </div>
+          </div>
+
+          <!-- 29 Round End / Match Over Overlay -->
+          <div id="t29-round-overlay" class="table-overlay hidden">
+            <div class="overlay-box">
+              <h3 id="t29-round-title">Round Complete</h3>
+              <div id="t29-round-detail" class="t29-round-detail"></div>
+              <div class="overlay-actions">
+                <button id="btn-t29-next-round" class="btn btn-gold">Next Round →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Seats positioned cleanly around the mahogany oval rail -->
         <div id="t29-seat-top" class="t29-seat t29-pos-top"></div>
         <div id="t29-seat-left" class="t29-seat t29-pos-left"></div>
         <div id="t29-seat-right" class="t29-seat t29-pos-right"></div>
         <div id="t29-seat-bottom" class="t29-seat t29-pos-bottom"></div>
-
-        <div class="t29-center-cluster">
-          <div id="t29-last-trick-bar" class="t29-last-trick-bar hidden"></div>
-          <div id="t29-trick-zone" class="t29-trick-zone"></div>
-        </div>
-
-        <!-- 29 Waiting Room Overlay -->
-        <div id="t29-waiting-overlay" class="table-overlay hidden">
-          <div class="overlay-box t29-wait-box">
-            <h3>29 Waiting Room</h3>
-            <p>
-              Room Code <strong id="t29-wait-code" class="highlight-code">------</strong>
-              <button type="button" id="btn-t29-copy-code" class="t29-copy-btn">Copy Link</button>
-            </p>
-            <div class="overlay-stats">
-              <span>Players: <strong id="t29-wait-count">1/4</strong></span>
-              <span>Host pairs Team A vs Team B</span>
-            </div>
-
-            <!-- Live Team A vs Team B Pair Picker (Host can swap any player!) -->
-            <div id="t29-team-picker" class="t29-team-picker"></div>
-
-            <div id="t29-host-controls" class="overlay-actions">
-              <button id="btn-t29-add-bot" class="btn btn-sapphire">+ Add Bot</button>
-              <button id="btn-t29-remove-bot" class="btn btn-outline">- Bot</button>
-              <button id="btn-t29-random-pairs" class="btn btn-outline">Shuffle Teams</button>
-              <button id="btn-t29-start" class="btn btn-gold">▶ Start 29 Match</button>
-            </div>
-            <p id="t29-nonhost-msg" class="wait-msg hidden">Waiting for the host to pair teams &amp; start the 29 match...</p>
-          </div>
-        </div>
-
-        <!-- 29 Round End / Match Over Overlay -->
-        <div id="t29-round-overlay" class="table-overlay hidden">
-          <div class="overlay-box">
-            <h3 id="t29-round-title">Round Complete</h3>
-            <div id="t29-round-detail" class="t29-round-detail"></div>
-            <div class="overlay-actions">
-              <button id="btn-t29-next-round" class="btn btn-gold">Next Round →</button>
-            </div>
-          </div>
-        </div>
       </div>
     </main>
 
@@ -693,8 +716,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=64"></script>
-  <script defer src="app.js?v=64"></script>
-  <script defer src="t29.js?v=64"></script>
+  <script defer src="sound.js?v=65"></script>
+  <script defer src="app.js?v=65"></script>
+  <script defer src="t29.js?v=65"></script>
 </body>
 </html>
