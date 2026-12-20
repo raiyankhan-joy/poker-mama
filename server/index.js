@@ -122,6 +122,19 @@ function schedule29NextStep(room) {
   const game = room.game;
   if (!game) return;
 
+  // Real-life 1.4s pause after 4th card so every player sees all 4 cards & winning card cleanly!
+  if (game.trickPausePending) {
+    room.runoutTimer = setTimeout(() => {
+      room.runoutTimer = null;
+      if (!rooms.has(game.roomId)) return;
+      if (!room.game.trickPausePending) return;
+      room.game.finishTrickPause();
+      broadcastRoomState(room);
+      schedule29NextStep(room);
+    }, 1400);
+    return;
+  }
+
   if (game.phase === T29_PHASES.ROUND_END && game.roundEndRevealEndsAt) {
     const waitMs = Math.max(500, game.roundEndRevealEndsAt - Date.now());
     room.nextHandTimer = setTimeout(() => {
@@ -164,8 +177,10 @@ function schedule29NextStep(room) {
       game.handleSetTrump(curr.id, decision.suit);
     } else if (decision.type === 'reveal_trump') {
       game.handleRevealTrump(curr.id);
+    } else if (decision.type === 'declare_pair') {
+      game.handleDeclarePair(curr.id);
     } else if (decision.type === 'play_card') {
-      game.handlePlayCard(curr.id, decision.cardCode);
+      game.handlePlayCard(curr.id, decision.cardCode, { pauseBetweenTricks: true });
     }
     broadcastRoomState(room);
     schedule29NextStep(room);
@@ -1076,10 +1091,23 @@ wss.on('connection', (client) => {
         break;
       }
 
+      case 't29_declare_pair': {
+        const ctx = getSessionContext(client.id);
+        if (!ctx || ctx.room.gameType !== '29') return;
+        const res = ctx.room.game.handleDeclarePair(ctx.playerId);
+        if (res.error) {
+          client.sendJSON({ type: 'error', message: res.error });
+          return;
+        }
+        broadcastRoomState(ctx.room);
+        scheduleNextStep(ctx.room);
+        break;
+      }
+
       case 't29_play_card': {
         const ctx = getSessionContext(client.id);
         if (!ctx || ctx.room.gameType !== '29') return;
-        const res = ctx.room.game.handlePlayCard(ctx.playerId, msg.cardCode);
+        const res = ctx.room.game.handlePlayCard(ctx.playerId, msg.cardCode, { pauseBetweenTricks: true });
         if (res.error) {
           client.sendJSON({ type: 'error', message: res.error });
           return;

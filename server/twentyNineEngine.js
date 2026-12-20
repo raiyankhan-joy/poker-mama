@@ -168,6 +168,9 @@ class TwentyNineGame {
     this.currentTrick = []; // [{ playerId, seat, card }]
     this.leadSuit = null;
     this.lastTrick = null;
+    this.trickWinnerId = null;
+    this.trickPausePending = false;
+    this.tricksWon = { A: 0, B: 0 };
     this.roundPoints = { A: 0, B: 0 };
     this.lastRoundSummary = null;
     this.roundEndRevealEndsAt = null;
@@ -378,6 +381,9 @@ class TwentyNineGame {
     this.currentTrick = [];
     this.leadSuit = null;
     this.lastTrick = null;
+    this.trickWinnerId = null;
+    this.trickPausePending = false;
+    this.tricksWon = { A: 0, B: 0 };
     this.roundPoints = { A: 0, B: 0 };
     this.lastRoundSummary = null;
     this.roundEndRevealEndsAt = null;
@@ -488,8 +494,37 @@ class TwentyNineGame {
     return { ok: true };
   }
 
+  canDeclarePair(playerId) {
+    if (this.phase !== T29_PHASES.PLAYING || this.trickPausePending) return false;
+    if (!this.trumpRevealed || !this.trumpSuit || this.pairDeclaredBy) return false;
+    const current = this.players[this.currentTurnIndex];
+    if (!current || current.id !== playerId) return false;
+    const hasK = current.hand.some((c) => c.suit === this.trumpSuit && c.label === 'K');
+    const hasQ = current.hand.some((c) => c.suit === this.trumpSuit && c.label === 'Q');
+    return hasK && hasQ;
+  }
+
+  handleDeclarePair(playerId) {
+    if (!this.canDeclarePair(playerId)) {
+      return { error: 'You must hold both K and Q of the revealed Trump suit on your turn to show Pair.' };
+    }
+    const p = this.players.find((pl) => pl.id === playerId);
+    this.pairDeclaredBy = p.team;
+    const bidder = this.players.find((pl) => pl.id === this.highestBidderId);
+    if (bidder && p.team === bidder.team) {
+      this.highestBid = Math.max(16, this.highestBid - 4);
+      p.lastAction = 'Pair (-4) 👑';
+      this.addLog(`👑 ${p.name} showed Royal Pair (K+Q of Trump)! Target reduced by 4 → ${this.highestBid}.`);
+    } else {
+      this.highestBid = Math.min(28, this.highestBid + 4);
+      p.lastAction = 'Pair (+4) 👑';
+      this.addLog(`👑 ${p.name} showed Royal Pair (K+Q of Trump)! Target raised by 4 → ${this.highestBid}.`);
+    }
+    return { ok: true };
+  }
+
   canRevealTrump(playerId) {
-    if (this.phase !== T29_PHASES.PLAYING) return false;
+    if (this.phase !== T29_PHASES.PLAYING || this.trickPausePending) return false;
     if (this.trumpRevealed) return false;
     const current = this.players[this.currentTurnIndex];
     if (!current || current.id !== playerId) return false;
@@ -506,41 +541,30 @@ class TwentyNineGame {
     this.trumpRevealed = true;
     this.trumpRevealedBy = playerId;
     const suitObj = T29_SUITS.find((s) => s.code === this.trumpSuit);
-    current.lastAction = `Revealed ${suitObj?.symbol || this.trumpSuit}`;
+    current.lastAction = `Showed ${suitObj?.symbol || this.trumpSuit}`;
     this.addLog(`🃏 ${current.name} revealed TRUMP: ${suitObj?.symbol} ${suitObj?.name}!`);
-
-    // Check classic Royal Marriage (K + Q of Trump held by any single player)
-    for (const p of this.players) {
-      const hasK = p.hand.some((c) => c.suit === this.trumpSuit && c.label === 'K');
-      const hasQ = p.hand.some((c) => c.suit === this.trumpSuit && c.label === 'Q');
-      if (hasK && hasQ) {
-        this.pairDeclaredBy = p.team;
-        const bidder = this.players.find((pl) => pl.id === this.highestBidderId);
-        if (bidder && p.team === bidder.team) {
-          this.highestBid = Math.max(16, this.highestBid - 4);
-          this.addLog(`👑 Pair (K+Q of Trump) held by ${p.name}! Target reduced by 4 → ${this.highestBid}.`);
-        } else {
-          this.highestBid = Math.min(28, this.highestBid + 4);
-          this.addLog(`👑 Pair (K+Q of Trump) held by ${p.name}! Target raised by 4 → ${this.highestBid}.`);
-        }
-        break;
-      }
-    }
     return { ok: true };
   }
 
   getLegalCardCodes(playerId) {
-    if (this.phase !== T29_PHASES.PLAYING) return [];
+    if (this.phase !== T29_PHASES.PLAYING || this.trickPausePending) return [];
     const current = this.players[this.currentTurnIndex];
     if (!current || current.id !== playerId) return [];
     if (!this.leadSuit) {
+      // Authentic 29 rule: Bidder cannot lead hidden Trump while Trump is still secret (unless only Trump remains)
+      if (!this.trumpRevealed && this.highestBidderId === playerId && this.trumpSuit) {
+        const nonTrumps = current.hand.filter((c) => c.suit !== this.trumpSuit);
+        if (nonTrumps.length > 0) {
+          return nonTrumps.map((c) => c.code);
+        }
+      }
       return current.hand.map((c) => c.code);
     }
     const matching = current.hand.filter((c) => c.suit === this.leadSuit);
     if (matching.length > 0) {
       return matching.map((c) => c.code);
     }
-    // If this player JUST revealed trump on this trick and has a trump card, must play trump if possible
+    // Authentic 29 rule: If this player JUST revealed trump on this trick and has a trump card, must play trump!
     if (this.trumpRevealed && this.trumpRevealedBy === playerId) {
       const trumps = current.hand.filter((c) => c.suit === this.trumpSuit);
       if (trumps.length > 0) {
@@ -550,8 +574,9 @@ class TwentyNineGame {
     return current.hand.map((c) => c.code);
   }
 
-  handlePlayCard(playerId, cardCode) {
+  handlePlayCard(playerId, cardCode, opts = {}) {
     if (this.phase !== T29_PHASES.PLAYING) return { error: 'Not in playing phase.' };
+    if (this.trickPausePending) return { error: 'Completing current trick...' };
     const current = this.players[this.currentTurnIndex];
     if (!current || current.id !== playerId) return { error: 'Not your turn to play.' };
 
@@ -568,7 +593,6 @@ class TwentyNineGame {
       this.leadSuit = card.suit;
     }
 
-    // Clear reveal-by-this-player marker once they play their card
     if (this.trumpRevealedBy === playerId) {
       this.trumpRevealedBy = null;
     }
@@ -594,6 +618,8 @@ class TwentyNineGame {
     const totalTrickPoints = trickCardPoints + lastTrickBonus;
 
     this.roundPoints[winnerEntry.team] += totalTrickPoints;
+    this.tricksWon[winnerEntry.team] += 1;
+    this.trickWinnerId = winnerEntry.playerId;
     this.lastTrick = {
       trickNumber: this.trickNumber,
       cards: [...this.currentTrick],
@@ -604,9 +630,23 @@ class TwentyNineGame {
     };
 
     this.addLog(
-      `Trick #${this.trickNumber}: ${winnerEntry.name} (Team ${winnerEntry.team}) won with ${winnerEntry.card.label}${winnerEntry.card.symbol} (+${totalTrickPoints} pts).`
+      `Trick #${this.trickNumber}: ${winnerEntry.name} (Team ${winnerEntry.team}) won with ${winnerEntry.card.label}${winnerEntry.card.symbol} (+${totalTrickPoints} pts${lastTrickBonus ? ', incl. +1 last hand' : ''}).`
     );
 
+    // Optional real-life 1.4s trick pause so players see all 4 cards & winning card clearly!
+    if (opts.pauseBetweenTricks) {
+      this.trickPausePending = true;
+      this.currentTurnIndex = -1;
+      return { ok: true, trickComplete: true, pausePending: true };
+    }
+
+    return this.finishTrickPause();
+  }
+
+  finishTrickPause() {
+    this.trickPausePending = false;
+    const winnerId = this.trickWinnerId;
+    this.trickWinnerId = null;
     this.currentTrick = [];
     this.leadSuit = null;
 
@@ -616,7 +656,7 @@ class TwentyNineGame {
     }
 
     this.trickNumber += 1;
-    const winnerSeatIdx = this.players.findIndex((p) => p.id === winnerEntry.playerId);
+    const winnerSeatIdx = this.players.findIndex((p) => p.id === winnerId);
     this.currentTurnIndex = winnerSeatIdx >= 0 ? winnerSeatIdx : 0;
     return { ok: true, trickComplete: true, roundComplete: false };
   }
@@ -650,7 +690,8 @@ class TwentyNineGame {
     const bidSucceeded = bidTeamPts >= this.highestBid;
 
     if (bidSucceeded) {
-      this.teamScores[bidTeam] += 1;
+      const bonus = this.tricksWon[bidTeam] === 8 ? 2 : 1; // Real-life Capot (all 8 tricks = +2!)
+      this.teamScores[bidTeam] += bonus;
     } else {
       this.teamScores[bidTeam] -= 1;
     }
@@ -726,6 +767,10 @@ class TwentyNineGame {
       trumpName: canSeeTrump && trumpSuitObj ? trumpSuitObj.name : null,
       leadSuit: this.leadSuit,
       currentTrick: this.currentTrick,
+      trickWinnerId: this.trickWinnerId,
+      trickPausePending: this.trickPausePending,
+      tricksWon: { ...this.tricksWon },
+      pairDeclaredBy: this.pairDeclaredBy,
       lastTrick: this.lastTrick,
       lastRoundSummary: this.lastRoundSummary,
       roundEndRevealEndsAt: this.roundEndRevealEndsAt,
@@ -757,6 +802,7 @@ class TwentyNineGame {
         canPass: isMyTurn && this.phase === T29_PHASES.BIDDING,
         canChooseTrump: isMyTurn && this.phase === T29_PHASES.CHOOSE_TRUMP,
         canRevealTrump: this.canRevealTrump(viewerId),
+        canDeclarePair: this.canDeclarePair(viewerId),
         legalCards: this.getLegalCardCodes(viewerId)
       },
       actionLog: this.actionLog.slice(-15)

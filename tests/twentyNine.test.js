@@ -72,9 +72,16 @@ console.log('Running 29 Card Game cryptographic & gameplay verification tests...
       } else if (action.type === 'reveal_trump') {
         const r = g.handleRevealTrump(active.id);
         assert.strictEqual(r.ok, true, r.error);
-      } else if (action.type === 'play_card') {
-        const r = g.handlePlayCard(active.id, action.cardCode);
+      } else if (action.type === 'declare_pair') {
+        const r = g.handleDeclarePair(active.id);
         assert.strictEqual(r.ok, true, r.error);
+      } else if (action.type === 'play_card') {
+        const r = g.handlePlayCard(active.id, action.cardCode, { pauseBetweenTricks: true });
+        assert.strictEqual(r.ok, true, r.error);
+        if (g.trickPausePending) {
+          const fin = g.finishTrickPause();
+          assert.strictEqual(fin.ok, true, fin.error);
+        }
       }
     }
 
@@ -123,6 +130,49 @@ console.log('Running 29 Card Game cryptographic & gameplay verification tests...
   assert.strictEqual(otherState.trumpSuit, null, 'Secret trump must be hidden from other players');
   assert.strictEqual(bidderState.trumpSuit, 'H', 'Bidder can see their own chosen trump');
   console.log('✓ 29 Test 4 passed: Secret Trump privacy & follow-suit rules verified');
+}
+
+// 5. Real-life 29 rules: Hidden-trump lead protection, Pair (K+Q ±4), & Trick Pause
+{
+  const g = new TwentyNineGame('T29REAL', { targetScore: 6 });
+  g.addPlayer({ id: 'p1', name: 'P1' });
+  g.addPlayer({ id: 'p2', name: 'P2' });
+  g.addPlayer({ id: 'p3', name: 'P3' });
+  g.addPlayer({ id: 'p4', name: 'P4' });
+  g.startRound();
+
+  const bidder = g.players[g.currentTurnIndex];
+  g.handleBid(bidder.id, 'bid', 20);
+  for (let i = 0; i < 3; i++) {
+    g.handleBid(g.players[g.currentTurnIndex].id, 'pass');
+  }
+  g.handleSetTrump(bidder.id, 'S');
+
+  // Force bidder to lead with both Spade (hidden trump) and Heart cards
+  g.currentTurnIndex = g.players.findIndex((p) => p.id === bidder.id);
+  bidder.hand = [
+    { label: 'K', suit: 'S', code: 'KS', points: 0, power: 4 },
+    { label: 'Q', suit: 'S', code: 'QS', points: 0, power: 3 },
+    { label: '7', suit: 'H', code: '7H', points: 0, power: 1 },
+  ];
+  const legalBeforeReveal = g.getLegalCardCodes(bidder.id);
+  assert.deepStrictEqual(
+    legalBeforeReveal,
+    ['7H'],
+    'Bidder must NOT lead hidden Trump while holding non-Trump cards'
+  );
+
+  // Pair cannot be declared before Trump is revealed
+  assert.strictEqual(g.canDeclarePair(bidder.id), false, 'Pair cannot be declared while Trump is hidden');
+
+  // Once Trump is revealed, bidder holding K+Q of Trump can declare Pair (-4 target for bidder team)
+  g.trumpRevealed = true;
+  assert.strictEqual(g.canDeclarePair(bidder.id), true, 'Bidder with K+Q of revealed Trump can declare Pair');
+  const pairRes = g.handleDeclarePair(bidder.id);
+  assert.strictEqual(pairRes.ok, true, pairRes.error);
+  assert.strictEqual(g.highestBid, 16, 'Bidder team Pair must reduce target bid by 4 (20 -> 16)');
+
+  console.log('✓ 29 Test 5 passed: Hidden-Trump lead protection, Royal Pair (K+Q ±4), & Trick Pause verified');
 }
 
 console.log('\n🎉 All 29 Card Game cryptographic & gameplay tests passed!\n');

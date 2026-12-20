@@ -63,6 +63,11 @@ function decide29BotAction(game, bot) {
 
   // 3) PLAYING TRICK
   if (game.phase === T29_PHASES.PLAYING) {
+    // Declare Royal Pair (K + Q of Trump = ±4) immediately if holding both after reveal!
+    if (game.canDeclarePair(bot.id)) {
+      return { type: 'declare_pair' };
+    }
+
     const trick = game.currentTrick || [];
     const legalCodes = game.getLegalCardCodes(bot.id);
     const legalCards = bot.hand.filter((c) => legalCodes.includes(c.code));
