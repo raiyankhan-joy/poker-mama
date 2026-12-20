@@ -169,6 +169,10 @@
     sendMsg({ type: 't29_reveal_trump' });
   });
 
+  $('btn-t29-declare-pair')?.addEventListener('click', () => {
+    sendMsg({ type: 't29_declare_pair' });
+  });
+
   function updateBidDisplay() {
     const el = $('t29-bid-val');
     if (el) el.textContent = String(selectedBidAmount);
@@ -298,7 +302,8 @@
       for (const entry of displayCards) {
         const relSlot = ordered.findIndex((p) => p && p.id === entry.playerId);
         const cls = slotClasses[relSlot >= 0 ? relSlot : 0];
-        trickHtml += `<div class="t29-trick-slot ${cls}">${renderCardFace(entry.card, 'small')}</div>`;
+        const isWin = state.trickPausePending && state.trickWinnerId === entry.playerId ? ' winning-card' : '';
+        trickHtml += `<div class="t29-trick-slot ${cls}">${renderCardFace(entry.card, 'small' + isWin)}</div>`;
       }
       if (!trickHtml && state.phase === 'PLAYING') {
         trickHtml = '<div class="t29-trick-hint">Lead a card to start the trick</div>';
@@ -432,8 +437,9 @@
     // Trump picker
     $('t29-trump-picker')?.classList.toggle('hidden', !v.canChooseTrump);
 
-    // Reveal Trump button
+    // Reveal Trump & Royal Pair buttons
     $('btn-t29-reveal-trump')?.classList.toggle('hidden', !v.canRevealTrump);
+    $('btn-t29-declare-pair')?.classList.toggle('hidden', !v.canDeclarePair);
 
     // Render viewer's hand
     const myHandEl = $('t29-my-hand');

@@ -43,9 +43,11 @@
   const shuffleHashBadge = $('shuffle-hash-badge');
   const btnVoiceChat = $('btn-voice-chat');
   const btnVoiceMute = $('btn-voice-mute');
+  const btnVoiceNc = $('btn-voice-nc');
   const btnVoicePtt = $('btn-voice-ptt');
   const btnT29VoiceChat = $('btn-t29-voice-chat');
   const btnT29VoiceMute = $('btn-t29-voice-mute');
+  const btnT29VoiceNc = $('btn-t29-voice-nc');
   const btnT29VoicePtt = $('btn-t29-voice-ptt');
   const floatingPttBtn = $('floating-ptt-btn');
   const voiceAudioContainer = $('voice-audio-container');
@@ -2196,7 +2198,16 @@
 
   let voiceJoined = false;
   let voiceMuted = false;
+  let voiceNcEnabled = (() => {
+    try {
+      return localStorage.getItem('poker_voice_nc') !== '0';
+    } catch (_) {
+      return true;
+    }
+  })();
+  let rawAudioStream = null;
   let localAudioStream = null;
+  let voiceNcPipeline = null;
   const peerConnections = new Map(); // peerId -> RTCPeerConnection
   const remoteAudioEls = new Map(); // peerId -> HTMLAudioElement
   const pendingIceCandidates = new Map(); // peerId -> RTCIceCandidateInit[]
@@ -2206,14 +2217,139 @@
   const peerAnalysers = new Map(); // playerId -> { analyser, dataArray, source }
   let speakingPollTimer = null;
 
+  function stopNoiseCancellationPipeline() {
+    if (!voiceNcPipeline) return;
+    try {
+      if (voiceNcPipeline.gateTimer) clearInterval(voiceNcPipeline.gateTimer);
+      voiceNcPipeline.source?.disconnect();
+      voiceNcPipeline.hp?.disconnect();
+      voiceNcPipeline.lp?.disconnect();
+      voiceNcPipeline.presence?.disconnect();
+      voiceNcPipeline.comp?.disconnect();
+      voiceNcPipeline.analyser?.disconnect();
+      voiceNcPipeline.gateGain?.disconnect();
+      voiceNcPipeline.dest?.stream?.getTracks().forEach((t) => {
+        try { t.stop(); } catch (_) {}
+      });
+    } catch (_) {}
+    voiceNcPipeline = null;
+  }
+
+  function buildNoiseCancellationPipeline(rawStream) {
+    stopNoiseCancellationPipeline();
+    if (!rawStream) return null;
+    try {
+      const ctx = ensureVoiceAudioCtx();
+      if (!ctx) return rawStream;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+      const source = ctx.createMediaStreamSource(rawStream);
+
+      // Stage 1: High-pass filter cuts fan/AC rumble, wind & 50/60Hz hum
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 125;
+      hp.Q.value = 0.85;
+
+      // Stage 2: Low-pass filter cuts high-frequency hiss & static
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 3800;
+      lp.Q.value = 0.7;
+
+      // Stage 3: Speech clarity presence boost (1.8 kHz)
+      const presence = ctx.createBiquadFilter();
+      presence.type = 'peaking';
+      presence.frequency.value = 1800;
+      presence.Q.value = 1.0;
+      presence.gain.value = 2.5;
+
+      // Stage 4: Dynamics compressor evens out voice levels
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -24;
+      comp.knee.value = 18;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.12;
+
+      // Stage 5: Real-time Adaptive Noise Gate (tracks room noise floor & attenuates silence)
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.2;
+      const gateBuf = new Float32Array(analyser.fftSize);
+
+      const gateGain = ctx.createGain();
+      gateGain.gain.value = 1.0;
+
+      const dest = ctx.createMediaStreamDestination();
+
+      source.connect(hp);
+      hp.connect(lp);
+      lp.connect(presence);
+      presence.connect(comp);
+      comp.connect(analyser);
+      comp.connect(gateGain);
+      gateGain.connect(dest);
+
+      let noiseFloor = 0.008;
+      let gateOpen = false;
+      let holdUntil = 0;
+
+      const gateTimer = setInterval(() => {
+        if (!voiceJoined || voiceMuted) {
+          gateGain.gain.setTargetAtTime(0.0, ctx.currentTime, 0.015);
+          gateOpen = false;
+          return;
+        }
+        if (!voiceNcEnabled) {
+          gateGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.015);
+          return;
+        }
+        analyser.getFloatTimeDomainData(gateBuf);
+        let sumSq = 0;
+        for (let i = 0; i < gateBuf.length; i++) sumSq += gateBuf[i] * gateBuf[i];
+        const rms = Math.sqrt(sumSq / gateBuf.length);
+        const nowMs = Date.now();
+
+        if (!gateOpen && rms < 0.045) {
+          noiseFloor = noiseFloor * 0.9 + rms * 0.1;
+        }
+        const openThresh = Math.max(0.012, Math.min(0.055, noiseFloor * 2.15));
+        const closeThresh = openThresh * 0.72;
+
+        if (rms >= openThresh) {
+          gateOpen = true;
+          holdUntil = nowMs + 280;
+          gateGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.008);
+        } else if (gateOpen) {
+          if (rms >= closeThresh) {
+            holdUntil = nowMs + 220;
+          } else if (nowMs > holdUntil) {
+            gateOpen = false;
+            gateGain.gain.setTargetAtTime(0.018, ctx.currentTime, 0.045);
+          }
+        } else {
+          gateGain.gain.setTargetAtTime(0.018, ctx.currentTime, 0.045);
+        }
+      }, 28);
+
+      voiceNcPipeline = { source, hp, lp, presence, comp, analyser, gateGain, dest, gateTimer };
+      return dest.stream;
+    } catch (_) {
+      return rawStream;
+    }
+  }
+
   function updateVoiceChatButtons() {
     const peerCount = voicePeersMap.size;
     const chatBtns = [btnVoiceChat, btnT29VoiceChat].filter(Boolean);
     const muteBtns = [btnVoiceMute, btnT29VoiceMute].filter(Boolean);
+    const ncBtns = [btnVoiceNc, btnT29VoiceNc].filter(Boolean);
     const pttBtns = [btnVoicePtt, btnT29VoicePtt].filter(Boolean);
     if (voiceJoined) {
       const chatLabel = `📞 Leave Voice${peerCount > 0 ? ` (${peerCount})` : ''}`;
       const muteLabel = voiceMuted ? '🔇 Muted' : '🎤 Mic On';
+      const ncLabel = voiceNcEnabled ? '🛡️ NC On' : '🛡️ NC Off';
       chatBtns.forEach((b) => {
         b.textContent = chatLabel;
         b.classList.add('voice-active');
@@ -2222,6 +2358,11 @@
         b.classList.remove('hidden');
         b.textContent = muteLabel;
         b.classList.toggle('muted-off', voiceMuted);
+      });
+      ncBtns.forEach((b) => {
+        b.classList.remove('hidden');
+        b.textContent = ncLabel;
+        b.classList.toggle('nc-active', voiceNcEnabled);
       });
       pttBtns.forEach((b) => b.classList.remove('hidden'));
       floatingPttBtn?.classList.remove('hidden');
@@ -2232,6 +2373,7 @@
         b.classList.remove('voice-active');
       });
       muteBtns.forEach((b) => b.classList.add('hidden'));
+      ncBtns.forEach((b) => b.classList.add('hidden'));
       pttBtns.forEach((b) => b.classList.add('hidden'));
       floatingPttBtn?.classList.add('hidden');
     }
@@ -2791,24 +2933,25 @@
     voiceJoining = true;
     primeVoiceAudioCtx();
     try {
-      // Direct hardware mic stream keeps Android/iOS/Chrome Hardware DSP AEC + Noise Suppression 100% active!
-      localAudioStream = await navigator.mediaDevices.getUserMedia({
+      // Direct hardware mic stream + OS Voice Isolation keeps Hardware DSP AEC + Noise Suppression active!
+      rawAudioStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 1,
           echoCancellation: true,
-          noiseSuppression: true,
+          noiseSuppression: voiceNcEnabled,
           autoGainControl: true,
+          voiceIsolation: voiceNcEnabled,
           googEchoCancellation: true,
-          googNoiseSuppression: true,
-          googHighpassFilter: true,
-          googTypingNoiseDetection: true
+          googNoiseSuppression: voiceNcEnabled,
+          googHighpassFilter: voiceNcEnabled,
+          googTypingNoiseDetection: voiceNcEnabled
         },
         video: false
       });
     } catch (_) {
       try {
-        localAudioStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        rawAudioStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: voiceNcEnabled, autoGainControl: true },
           video: false
         });
       } catch (err) {
@@ -2817,6 +2960,8 @@
         return;
       }
     }
+
+    localAudioStream = voiceNcEnabled ? buildNoiseCancellationPipeline(rawAudioStream) : rawAudioStream;
 
     await loadIceConfig();
 
@@ -2828,7 +2973,67 @@
     if (!turnRelayActive) startRelayCapture(localAudioStream);
     updateVoiceChatButtons();
     send({ type: 'voice_join' });
-    showToast(turnRelayActive ? '🎙️ Connected to HD Voice Chat!' : '🎙️ Connected to Table Voice Chat!');
+    showToast(
+      voiceNcEnabled
+        ? '🛡️ Connected to Voice Chat (Noise Cancellation ON)!'
+        : (turnRelayActive ? '🎙️ Connected to HD Voice Chat!' : '🎙️ Connected to Table Voice Chat!')
+    );
+  }
+
+  async function toggleVoiceNoiseCancellation() {
+    voiceNcEnabled = !voiceNcEnabled;
+    try {
+      localStorage.setItem('poker_voice_nc', voiceNcEnabled ? '1' : '0');
+    } catch (_) {}
+
+    if (voiceJoined && rawAudioStream) {
+      const rawTrack = rawAudioStream.getAudioTracks()[0];
+      if (rawTrack && typeof rawTrack.applyConstraints === 'function') {
+        try {
+          await rawTrack.applyConstraints({
+            echoCancellation: true,
+            noiseSuppression: voiceNcEnabled,
+            autoGainControl: true,
+            voiceIsolation: voiceNcEnabled
+          });
+        } catch (_) {
+          try {
+            await rawTrack.applyConstraints({
+              echoCancellation: true,
+              noiseSuppression: voiceNcEnabled,
+              autoGainControl: true
+            });
+          } catch (__) {}
+        }
+      }
+
+      if (voiceNcEnabled) {
+        localAudioStream = buildNoiseCancellationPipeline(rawAudioStream);
+      } else {
+        stopNoiseCancellationPipeline();
+        localAudioStream = rawAudioStream;
+      }
+
+      const newTrack = localAudioStream?.getAudioTracks?.()[0];
+      if (newTrack) {
+        newTrack.enabled = !voiceMuted;
+        for (const pc of peerConnections.values()) {
+          try {
+            const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'audio');
+            if (sender) await sender.replaceTrack(newTrack);
+          } catch (_) {}
+        }
+      }
+      if (myId && localAudioStream) attachSpeakingAnalyser(myId, localAudioStream);
+      if (!turnRelayActive && localAudioStream) startRelayCapture(localAudioStream);
+    }
+
+    updateVoiceChatButtons();
+    showToast(
+      voiceNcEnabled
+        ? '🛡️ Noise Cancellation ON (Background noise blocked)'
+        : '🎙️ Noise Cancellation OFF (Natural Mic)'
+    );
   }
 
   function leaveVoiceChat(notifyServer = true) {
@@ -2848,6 +3053,15 @@
     }
     speakingPeers.clear();
 
+    stopNoiseCancellationPipeline();
+    if (rawAudioStream) {
+      for (const track of rawAudioStream.getTracks()) {
+        try {
+          track.stop();
+        } catch (_) {}
+      }
+      rawAudioStream = null;
+    }
     if (localAudioStream) {
       for (const track of localAudioStream.getTracks()) {
         try {
@@ -2869,6 +3083,11 @@
     voiceMuted = Boolean(muted);
     for (const track of localAudioStream.getAudioTracks()) {
       track.enabled = !voiceMuted;
+    }
+    if (rawAudioStream && rawAudioStream !== localAudioStream) {
+      for (const track of rawAudioStream.getAudioTracks()) {
+        track.enabled = !voiceMuted;
+      }
     }
     if (voiceMuted && myId) speakingPeers.delete(myId);
     updateVoiceChatButtons();
@@ -2949,6 +3168,9 @@
 
   btnVoiceMute?.addEventListener('click', toggleVoiceMute);
   btnT29VoiceMute?.addEventListener('click', toggleVoiceMute);
+
+  btnVoiceNc?.addEventListener('click', toggleVoiceNoiseCancellation);
+  btnT29VoiceNc?.addEventListener('click', toggleVoiceNoiseCancellation);
 
   // ================= COIN LOAN, NEGOTIATION & UNANIMOUS END-GAME UI =================
   const loanModal = $('loan-modal');

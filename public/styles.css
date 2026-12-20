@@ -4327,6 +4327,20 @@ html, body {
   color: #fff;
 }
 
+.voice-nc-btn {
+  background: rgba(148, 163, 184, 0.14) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #cbd5e1 !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.voice-nc-btn.nc-active {
+  background: rgba(14, 165, 233, 0.2) !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  color: #7dd3fc !important;
+}
+
 .voice-ptt-btn {
   background: rgba(16, 185, 129, 0.18) !important;
   border-color: rgba(52, 211, 153, 0.5) !important;

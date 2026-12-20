@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Online Texas Hold'em &amp; 29 Card Game</title>
-  <link rel="stylesheet" href="styles.css?v=66" />
+  <link rel="stylesheet" href="styles.css?v=68" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -239,6 +239,7 @@
         <button id="btn-landscape-mode" class="icon-btn" title="Fullscreen Landscape Mode">⛶</button>
         <button id="btn-voice-chat" class="icon-btn voice-chat-btn" title="Join Live Online Voice Chat with Table Players">🎙️ Voice Chat</button>
         <button id="btn-voice-mute" class="icon-btn voice-mute-btn hidden" title="Mute / Unmute Your Microphone">🎤 Mic On</button>
+        <button id="btn-voice-nc" class="icon-btn voice-nc-btn hidden" title="Noise Cancellation Mode (Blocks Fan, Wind & Background Noise)">🛡️ NC On</button>
         <button id="btn-voice-ptt" class="icon-btn voice-ptt-btn hidden" title="Hold to Talk (0% Echo & 0% Noise)">🗣️ Hold to Talk</button>
         <button id="btn-rules" class="icon-btn" title="Poker Hand Rankings">📖</button>
         <button id="btn-toggle-drawer" class="icon-btn" title="Table Log & Chat">💬</button>
@@ -490,6 +491,7 @@
         <div class="meta-pill t29-trump-pill" id="t29-trump-pill">Trump: —</div>
         <button id="btn-t29-voice-chat" class="icon-btn voice-chat-btn" title="Join Live Online Voice Chat with 29 Table Players">🎙️ Voice Chat</button>
         <button id="btn-t29-voice-mute" class="icon-btn voice-mute-btn hidden" title="Mute / Unmute Your Microphone">🎤 Mic On</button>
+        <button id="btn-t29-voice-nc" class="icon-btn voice-nc-btn hidden" title="Noise Cancellation Mode (Blocks Fan, Wind & Background Noise)">🛡️ NC On</button>
         <button id="btn-t29-voice-ptt" class="icon-btn voice-ptt-btn hidden" title="Hold to Talk (0% Echo & 0% Noise)">🗣️ Hold to Talk</button>
         <button id="btn-t29-leave" class="icon-btn danger" title="Leave 29 Table">Leave</button>
       </div>
@@ -591,9 +593,12 @@
           <button type="button" class="t29-suit-btn" data-suit="C">♣ Clubs</button>
         </div>
 
-        <!-- Reveal Trump Button -->
+        <!-- Reveal Trump & Royal Pair Buttons -->
         <button type="button" id="btn-t29-reveal-trump" class="btn btn-gold t29-sm-btn hidden">
-          🃏 Reveal Trump (রং দেখো)
+          Reveal Trump (রং দেখো)
+        </button>
+        <button type="button" id="btn-t29-declare-pair" class="btn btn-emerald t29-sm-btn hidden">
+          👑 Show Pair (K+Q ±4)
         </button>
       </div>
 
@@ -719,8 +724,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=66"></script>
-  <script defer src="app.js?v=66"></script>
-  <script defer src="t29.js?v=66"></script>
+  <script defer src="sound.js?v=68"></script>
+  <script defer src="app.js?v=68"></script>
+  <script defer src="t29.js?v=68"></script>
 </body>
 </html>
