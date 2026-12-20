@@ -3234,6 +3234,18 @@
     }
   }, 5000);
 
+  // Lock exact visible mobile viewport height (fixes bottom action-dock cut off on Android/iOS browsers!)
+  function syncAppViewportHeight() {
+    const h = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+    if (h > 200) {
+      document.documentElement.style.setProperty('--app-vh', `${h}px`);
+    }
+  }
+  syncAppViewportHeight();
+  window.addEventListener('resize', syncAppViewportHeight, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(syncAppViewportHeight, 120), { passive: true });
+  window.visualViewport?.addEventListener('resize', syncAppViewportHeight, { passive: true });
+
   // Boot WebSocket connection
   connectWS();
 })();
