@@ -111,7 +111,7 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.add('hidden');
-    }, 3000);
+    }, 2200);
   }
 
   // ================= WEBSOCKET =================
