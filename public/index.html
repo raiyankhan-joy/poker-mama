@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Online Texas Hold'em &amp; 29 Card Game</title>
-  <link rel="stylesheet" href="styles.css?v=52" />
+  <link rel="stylesheet" href="styles.css?v=53" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -31,6 +31,24 @@
         <h1>POKER MAMA</h1>
         <p class="brand-bangla-slogan">খেলি পোকার ও ২৯ &bull; রাজের নানী জোকার</p>
         <p class="brand-subtitle">Live Online Texas Hold'em &amp; 29 &bull; Friends, AI &amp; Voice Chat</p>
+      </header>
+
+      <!-- Unified Studio Command Bar: Player Name | Poker/29 Switcher | Download App -->
+      <div class="lobby-command-bar">
+        <div class="player-name-bar">
+          <label for="player-name-input">Player</label>
+          <input id="player-name-input" type="text" maxlength="18" placeholder="Enter your name" value="Player 1" />
+        </div>
+
+        <div class="game-mode-switcher" id="game-mode-switcher" role="tablist">
+          <button type="button" id="mode-tab-poker" class="mode-switch-btn active" role="tab">
+            Poker
+          </button>
+          <button type="button" id="mode-tab-29" class="mode-switch-btn" role="tab">
+            29
+          </button>
+        </div>
+
         <div class="install-app-row" id="install-app-row">
           <div class="download-dropdown-wrap" id="download-dropdown-wrap">
             <button type="button" id="btn-open-download-modal" class="install-app-pill apk-pill" aria-expanded="false">
@@ -64,20 +82,6 @@
             </div>
           </div>
         </div>
-      </header>
-
-      <div class="player-name-bar">
-        <label for="player-name-input">Player Name</label>
-        <input id="player-name-input" type="text" maxlength="18" placeholder="Enter your name" value="Player 1" />
-      </div>
-
-      <div class="game-mode-switcher" id="game-mode-switcher" role="tablist">
-        <button type="button" id="mode-tab-poker" class="mode-switch-btn active" role="tab">
-          Poker
-        </button>
-        <button type="button" id="mode-tab-29" class="mode-switch-btn" role="tab">
-          29
-        </button>
       </div>
 
       <div class="lobby-grid" id="poker-lobby-grid">
@@ -170,7 +174,13 @@
             <span class="fee-pill">4 Players &bull; 2 Teams</span>
           </div>
 
-          <div class="lobby-cta-stack" style="margin-top: 8px;">
+          <div class="t29-matchup-strip">
+            <div class="t29-team-pill team-a"><span>Team A</span><strong>You + Partner</strong></div>
+            <span class="t29-vs">VS</span>
+            <div class="t29-team-pill team-b"><span>Team B</span><strong>2 Opponents</strong></div>
+          </div>
+
+          <div class="lobby-cta-stack">
             <button id="btn-t29-solo" class="btn btn-gold btn-lg">
               Play 29 vs 3 AI Bots
             </button>
@@ -189,6 +199,10 @@
           <div class="join-inline-row">
             <input id="t29-room-code-input" class="room-code-input" type="text" maxlength="120" placeholder="ENTER 29 ROOM CODE" />
             <button id="btn-t29-join" class="btn btn-gold">Join 29</button>
+          </div>
+
+          <div class="t29-join-note">
+            Enter your friend’s 6-letter Room Code above to join their 29 table. Call (16–28) &amp; secret Trump are set live in-game.
           </div>
         </div>
       </div>
@@ -665,8 +679,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=52"></script>
-  <script defer src="app.js?v=52"></script>
-  <script defer src="t29.js?v=52"></script>
+  <script defer src="sound.js?v=53"></script>
+  <script defer src="app.js?v=53"></script>
+  <script defer src="t29.js?v=53"></script>
 </body>
 </html>
