@@ -438,7 +438,7 @@ async function resolveIceServers() {
 }
 
 // ================= ADMIN LIVE MONITOR & LOGS (SECRET-KEY ONLY) =================
-const DEFAULT_ADMIN_HASH = '6cc704d23b5ea814add34cf7ea5f2332ce5accbf360202a133eabf41ed9f4596';
+const DEFAULT_ADMIN_HASH = 'ccd32a74b95800954234cdd5a5d5ee651670459d25a61911c99d05969967fc5f';
 const ADMIN_SECRET_HASH = process.env.ADMIN_SECRET
   ? crypto.createHash('sha256').update(process.env.ADMIN_SECRET).digest('hex')
   : DEFAULT_ADMIN_HASH;
