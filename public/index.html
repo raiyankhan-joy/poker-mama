@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Online Texas Hold'em &amp; 29 Card Game</title>
-  <link rel="stylesheet" href="styles.css?v=51" />
+  <link rel="stylesheet" href="styles.css?v=52" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -166,25 +166,11 @@
       <div class="lobby-grid hidden" id="t29-lobby-grid">
         <div class="lobby-card">
           <div class="card-header">
-            <h2><span class="card-suit-mark">♠</span> 29 Card Game (২৯)</h2>
+            <h2><span class="card-suit-mark">♠</span> Play 29</h2>
             <span class="fee-pill">4 Players &bull; 2 Teams</span>
           </div>
 
-          <div class="form-group">
-            <label>Match Target Score (Set Points)</label>
-            <div class="selector-grid" id="t29-target-selector">
-              <button type="button" class="sel-btn active" data-target="6">6 Pts</button>
-              <button type="button" class="sel-btn" data-target="9">9 Pts</button>
-              <button type="button" class="sel-btn" data-target="12">12 Pts</button>
-            </div>
-          </div>
-
-          <div class="t29-rules-mini">
-            <div><strong>Card Points (Total 29):</strong> J = 3 &bull; 9 = 2 &bull; A = 1 &bull; 10 = 1 &bull; Last Trick = +1</div>
-            <div><strong>Rules:</strong> Bid 16–28 after 4 cards &bull; Secret Trump (রং) &bull; Pair (K+Q) = &plusmn;4</div>
-          </div>
-
-          <div class="lobby-cta-stack">
+          <div class="lobby-cta-stack" style="margin-top: 8px;">
             <button id="btn-t29-solo" class="btn btn-gold btn-lg">
               Play 29 vs 3 AI Bots
             </button>
@@ -203,17 +189,6 @@
           <div class="join-inline-row">
             <input id="t29-room-code-input" class="room-code-input" type="text" maxlength="120" placeholder="ENTER 29 ROOM CODE" />
             <button id="btn-t29-join" class="btn btn-gold">Join 29</button>
-          </div>
-
-          <div class="t29-guide-box">
-            <h4>How to Play 29 (২৯ খেলার নিয়ম):</h4>
-            <ul>
-              <li><strong>Teams:</strong> You + Partner (Top) vs Left + Right opponents.</li>
-              <li><strong>Bidding:</strong> First 4 cards dealt → Call <strong>16 to 28</strong> or Pass.</li>
-              <li><strong>Secret Trump (রং):</strong> Highest bidder picks a hidden Trump suit, then 4 more cards are dealt.</li>
-              <li><strong>Reveal Trump:</strong> When you have no cards of the lead suit, tap <strong>Reveal Trump</strong>!</li>
-              <li><strong>Win:</strong> Bidding team must score &ge; their bid to earn +1 Set Point.</li>
-            </ul>
           </div>
         </div>
       </div>
@@ -690,8 +665,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=51"></script>
-  <script defer src="app.js?v=51"></script>
-  <script defer src="t29.js?v=51"></script>
+  <script defer src="sound.js?v=52"></script>
+  <script defer src="app.js?v=52"></script>
+  <script defer src="t29.js?v=52"></script>
 </body>
 </html>
