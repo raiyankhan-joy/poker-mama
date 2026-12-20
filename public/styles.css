@@ -5398,3 +5398,97 @@ body {
     padding: 4px max(10px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
 }
+
+/* 29 Waiting Room Host Team Pair Picker */
+.t29-wait-box {
+  max-width: 520px;
+  width: 94%;
+}
+
+.t29-copy-btn {
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 184, 75, 0.5);
+  background: rgba(229, 184, 75, 0.14);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.t29-team-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 14px;
+  text-align: left;
+}
+
+.t29-pair-col {
+  background: rgba(6, 11, 20, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.t29-pair-col.col-a { border-top: 2px solid #188c66; }
+.t29-pair-col.col-b { border-top: 2px solid #d9534f; }
+
+.t29-pair-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.t29-pair-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.76rem;
+  color: #f8fafc;
+}
+
+.t29-pair-row.empty {
+  color: #64748b;
+  font-style: italic;
+}
+
+.t29-pair-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.t29-swap-btn {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 184, 75, 0.45);
+  background: rgba(229, 184, 75, 0.16);
+  color: #fde68a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.t29-swap-btn:hover {
+  background: rgba(229, 184, 75, 0.3);
+  color: #ffffff;
+}
+
+@media (max-width: 520px) {
+  .t29-team-picker {
+    grid-template-columns: 1fr;
+  }
+}

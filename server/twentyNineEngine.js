@@ -256,6 +256,61 @@ class TwentyNineGame {
     return false;
   }
 
+  /**
+   * Host-only in LOBBY: Switch a player to the opposite team by swapping seats
+   * so partners always sit across from each other (Team A = seats 0 & 2, Team B = seats 1 & 3).
+   */
+  togglePlayerTeam(targetPlayerId) {
+    if (this.phase !== T29_PHASES.LOBBY) {
+      return { error: 'Teams can only be paired in the Waiting Room.' };
+    }
+    const idx = this.players.findIndex((p) => p.id === targetPlayerId);
+    if (idx === -1) return { error: 'Player not found.' };
+    if (this.players.length < 2) return { error: 'Need at least 2 players to swap teams.' };
+
+    const targetTeam = this.players[idx].team;
+    // Find a player on the opposite team to swap seats with (prefer non-host if possible)
+    let swapIdx = -1;
+    for (let i = this.players.length - 1; i >= 0; i--) {
+      if (i !== idx && this.players[i].team !== targetTeam) {
+        swapIdx = i;
+        break;
+      }
+    }
+    if (swapIdx === -1) return { error: 'No player on the opposite team to swap with.' };
+
+    const tmp = this.players[idx];
+    this.players[idx] = this.players[swapIdx];
+    this.players[swapIdx] = tmp;
+
+    this.players.forEach((p, i) => {
+      p.seat = i;
+      p.team = this.getTeamForSeat(i);
+    });
+    this.addLog(`⇄ Host swapped ${this.players[idx].name} (Team ${this.players[idx].team}) & ${this.players[swapIdx].name} (Team ${this.players[swapIdx].team}).`);
+    return { ok: true };
+  }
+
+  /**
+   * Host-only in LOBBY: Randomize 2v2 team pairs using CSPRNG.
+   */
+  randomizePairs() {
+    if (this.phase !== T29_PHASES.LOBBY) return { error: 'Only available in Waiting Room.' };
+    if (this.players.length < 2) return { error: 'Need at least 2 players.' };
+    for (let i = this.players.length - 1; i > 0; i--) {
+      const j = crypto.randomInt(0, i + 1);
+      const tmp = this.players[i];
+      this.players[i] = this.players[j];
+      this.players[j] = tmp;
+    }
+    this.players.forEach((p, i) => {
+      p.seat = i;
+      p.team = this.getTeamForSeat(i);
+    });
+    this.addLog('🎲 Host randomized Team A & Team B pairs!');
+    return { ok: true };
+  }
+
   removePlayer(playerId) {
     const idx = this.players.findIndex((p) => p.id === playerId);
     if (idx === -1) return false;

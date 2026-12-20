@@ -1005,6 +1005,38 @@ wss.on('connection', (client) => {
         break;
       }
 
+      case 't29_switch_team': {
+        const ctx = getSessionContext(client.id);
+        if (!ctx || ctx.room.gameType !== '29') return;
+        if (ctx.room.hostId !== ctx.playerId) {
+          client.sendJSON({ type: 'error', message: 'Only the room host can pair teams.' });
+          return;
+        }
+        const res = ctx.room.game.togglePlayerTeam(msg.targetPlayerId);
+        if (res.error) {
+          client.sendJSON({ type: 'error', message: res.error });
+          return;
+        }
+        broadcastRoomState(ctx.room);
+        break;
+      }
+
+      case 't29_random_pairs': {
+        const ctx = getSessionContext(client.id);
+        if (!ctx || ctx.room.gameType !== '29') return;
+        if (ctx.room.hostId !== ctx.playerId) {
+          client.sendJSON({ type: 'error', message: 'Only the room host can randomize teams.' });
+          return;
+        }
+        const res = ctx.room.game.randomizePairs();
+        if (res.error) {
+          client.sendJSON({ type: 'error', message: res.error });
+          return;
+        }
+        broadcastRoomState(ctx.room);
+        break;
+      }
+
       case 't29_bid': {
         const ctx = getSessionContext(client.id);
         if (!ctx || ctx.room.gameType !== '29') return;

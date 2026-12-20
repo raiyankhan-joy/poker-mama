@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Online Texas Hold'em &amp; 29 Card Game</title>
-  <link rel="stylesheet" href="styles.css?v=62" />
+  <link rel="stylesheet" href="styles.css?v=63" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -498,19 +498,27 @@
 
         <!-- 29 Waiting Room Overlay -->
         <div id="t29-waiting-overlay" class="table-overlay hidden">
-          <div class="overlay-box">
-            <h3>🃏 29 Waiting Room</h3>
-            <p>Share Room Code <strong id="t29-wait-code" class="highlight-code">------</strong></p>
+          <div class="overlay-box t29-wait-box">
+            <h3>29 Waiting Room</h3>
+            <p>
+              Room Code <strong id="t29-wait-code" class="highlight-code">------</strong>
+              <button type="button" id="btn-t29-copy-code" class="t29-copy-btn">Copy Link</button>
+            </p>
             <div class="overlay-stats">
               <span>Players: <strong id="t29-wait-count">1/4</strong></span>
-              <span>Mode: <strong>4-Player Teams (A vs B)</strong></span>
+              <span>Host pairs Team A vs Team B</span>
             </div>
+
+            <!-- Live Team A vs Team B Pair Picker (Host can swap any player!) -->
+            <div id="t29-team-picker" class="t29-team-picker"></div>
+
             <div id="t29-host-controls" class="overlay-actions">
-              <button id="btn-t29-add-bot" class="btn btn-sapphire">+ Add AI Bot</button>
-              <button id="btn-t29-remove-bot" class="btn btn-outline">- Remove Bot</button>
+              <button id="btn-t29-add-bot" class="btn btn-sapphire">+ Add Bot</button>
+              <button id="btn-t29-remove-bot" class="btn btn-outline">- Bot</button>
+              <button id="btn-t29-random-pairs" class="btn btn-outline">Shuffle Teams</button>
               <button id="btn-t29-start" class="btn btn-gold">▶ Start 29 Match</button>
             </div>
-            <p id="t29-nonhost-msg" class="wait-msg hidden">Waiting for host to start the 29 match...</p>
+            <p id="t29-nonhost-msg" class="wait-msg hidden">Waiting for the host to pair teams &amp; start the 29 match...</p>
           </div>
         </div>
 
@@ -677,8 +685,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=62"></script>
-  <script defer src="app.js?v=62"></script>
-  <script defer src="t29.js?v=62"></script>
+  <script defer src="sound.js?v=63"></script>
+  <script defer src="app.js?v=63"></script>
+  <script defer src="t29.js?v=63"></script>
 </body>
 </html>

@@ -127,7 +127,16 @@
 
   $('btn-t29-add-bot')?.addEventListener('click', () => sendMsg({ type: 'add_bot' }));
   $('btn-t29-remove-bot')?.addEventListener('click', () => sendMsg({ type: 'remove_bot' }));
+  $('btn-t29-random-pairs')?.addEventListener('click', () => sendMsg({ type: 't29_random_pairs' }));
   $('btn-t29-start')?.addEventListener('click', () => sendMsg({ type: 'start_game' }));
+  $('btn-t29-copy-code')?.addEventListener('click', () => {
+    if (!currentT29State) return;
+    const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(currentT29State.roomId)}`;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(url).catch(() => {});
+    }
+    showMsgToast(`🔗 29 Invite Link copied! Room ${currentT29State.roomId}`);
+  });
   $('btn-t29-next-round')?.addEventListener('click', () => sendMsg({ type: 't29_next_round' }));
 
   $('btn-t29-bid-minus')?.addEventListener('click', () => {
@@ -286,7 +295,7 @@
       }
     }
 
-    // Waiting Overlay
+    // Waiting Overlay + Live Host Team Pair Picker
     const waitOverlay = $('t29-waiting-overlay');
     if (state.phase === 'LOBBY') {
       waitOverlay?.classList.remove('hidden');
@@ -297,6 +306,37 @@
       const isHost = t29MyId === t29HostId;
       $('t29-host-controls')?.classList.toggle('hidden', !isHost);
       $('t29-nonhost-msg')?.classList.toggle('hidden', isHost);
+
+      const pickerEl = $('t29-team-picker');
+      if (pickerEl) {
+        const teamA = state.players.filter((p) => p.team === 'A');
+        const teamB = state.players.filter((p) => p.team === 'B');
+        const renderTeamCol = (label, cls, members) => {
+          const rows = [0, 1].map((slot) => {
+            const p = members[slot];
+            if (!p) return '<div class="t29-pair-row empty">Waiting for player...</div>';
+            const swapBtn = isHost && state.players.length >= 2
+              ? `<button type="button" class="t29-swap-btn" data-pid="${escapeHtml(p.id)}" title="Swap to opposite team">⇄ Swap</button>`
+              : '';
+            return `
+              <div class="t29-pair-row">
+                <span class="t29-pair-name">${escapeHtml(p.name)}${p.id === t29MyId ? ' (You)' : ''}${p.isBot ? ' [AI]' : ''}</span>
+                ${swapBtn}
+              </div>
+            `;
+          }).join('');
+          return `<div class="t29-pair-col ${cls}"><div class="t29-pair-title">${label}</div>${rows}</div>`;
+        };
+        pickerEl.innerHTML = renderTeamCol('Team A (Partners)', 'col-a', teamA) + renderTeamCol('Team B (Partners)', 'col-b', teamB);
+        if (isHost) {
+          pickerEl.querySelectorAll('.t29-swap-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const pid = btn.dataset.pid;
+              if (pid) sendMsg({ type: 't29_switch_team', targetPlayerId: pid });
+            });
+          });
+        }
+      }
     } else {
       waitOverlay?.classList.add('hidden');
     }
