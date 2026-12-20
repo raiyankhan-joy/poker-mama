@@ -178,16 +178,27 @@
     if (el) el.textContent = String(selectedBidAmount);
   }
 
-  function renderCardFace(card, extraClass = '') {
+  function getInitials(name) {
+    const parts = String(name || 'P').trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return String(name || 'P').slice(0, 2).toUpperCase();
+  }
+
+  function renderCardFace(card, extraClass = '', styleAttr = '') {
     const isRed = card.suit === 'H' || card.suit === 'D';
     const ptBadge = card.points > 0 ? `<span class="t29-pt-dot">+${card.points}</span>` : '';
+    const styleStr = styleAttr ? ` style="${styleAttr}"` : '';
     return `
-      <div class="playing-card t29-card ${isRed ? 'red' : ''} ${extraClass}" data-code="${escapeHtml(card.code)}">
+      <div class="playing-card t29-card ${isRed ? 'red' : ''} ${extraClass}" data-code="${escapeHtml(card.code)}"${styleStr}>
         <div class="card-corner">
           <span class="card-rank">${escapeHtml(card.label)}</span>
           <span class="card-suit-sm">${escapeHtml(card.symbol)}</span>
         </div>
         <div class="card-center-suit">${escapeHtml(card.symbol)}</div>
+        <div class="card-corner-br">
+          <span class="card-rank">${escapeHtml(card.label)}</span>
+          <span class="card-suit-sm">${escapeHtml(card.symbol)}</span>
+        </div>
         ${ptBadge}
       </div>
     `;
@@ -270,21 +281,33 @@
       }
       const isMe = p.id === t29MyId;
       const roleTag = isMe ? 'You' : slotIdx === 2 ? 'Partner' : posLabels[slotIdx];
-      // Show realistic fanned card backs for other players
-      const backCount = !isMe ? Math.min(4, p.cardCount || 0) : 0;
-      const backsHtml = backCount > 0
-        ? `<div class="t29-fan-backs">${'<div class="card-back t29-mini-back"></div>'.repeat(backCount)}</div>`
-        : '';
+      const initials = getInitials(p.name);
+      // Show realistic fanned crimson-gold card backs for other players
+      const backCount = !isMe ? Math.min(5, p.cardCount || 0) : 0;
+      let backsHtml = '';
+      if (backCount > 0) {
+        const mid = (backCount - 1) / 2;
+        const items = [];
+        for (let b = 0; b < backCount; b++) {
+          const rot = ((b - mid) * 7).toFixed(1);
+          const lift = (Math.abs(b - mid) * 2).toFixed(1);
+          items.push(`<div class="t29-mini-back" style="transform:rotate(${rot}deg) translateY(${lift}px)"></div>`);
+        }
+        backsHtml = `<div class="t29-fan-backs">${items.join('')}</div>`;
+      }
       el.innerHTML = `
         ${backsHtml}
         <div class="t29-seat-card ${p.isCurrentTurn ? 'active-turn' : ''} ${p.team === 'A' ? 'team-a' : 'team-b'}">
-          <div class="t29-seat-top">
-            <span class="t29-seat-name">${escapeHtml(p.name)}</span>
-            <span class="t29-team-badge ${p.team === 'A' ? 'a' : 'b'}">Team ${p.team}</span>
-          </div>
-          <div class="t29-seat-meta">
-            <span>${roleTag}${p.isBidder ? ' &bull; Caller' : ''}</span>
-            <span>${p.cardCount} cards</span>
+          <div class="t29-avatar ${p.team === 'A' ? 'a' : 'b'}">${escapeHtml(initials)}</div>
+          <div class="t29-seat-body">
+            <div class="t29-seat-top">
+              <span class="t29-seat-name">${escapeHtml(p.name)}</span>
+              ${p.isBidder ? '<span class="t29-caller-chip">★ Caller</span>' : `<span class="t29-team-badge ${p.team === 'A' ? 'a' : 'b'}">${p.team}</span>`}
+            </div>
+            <div class="t29-seat-meta">
+              <span>${roleTag}</span>
+              <span>${p.cardCount} cards</span>
+            </div>
           </div>
           ${p.lastAction ? `<div class="t29-seat-act">${escapeHtml(p.lastAction)}</div>` : ''}
         </div>
@@ -448,11 +471,15 @@
       if (me && Array.isArray(me.hand) && me.hand.length > 0) {
         const legalSet = new Set(v.legalCards || []);
         const canPlayNow = state.phase === 'PLAYING' && v.isMyTurn;
+        const total = me.hand.length;
+        const mid = (total - 1) / 2;
         myHandEl.innerHTML = me.hand
-          .map((c) => {
+          .map((c, idx) => {
             const isLegal = canPlayNow && legalSet.has(c.code);
             const cls = canPlayNow ? (isLegal ? 't29-playable' : 't29-dim') : '';
-            return renderCardFace(c, cls);
+            const rot = ((idx - mid) * (total > 6 ? 2.4 : 3.2)).toFixed(1);
+            const lift = (Math.pow(idx - mid, 2) * 0.9).toFixed(1);
+            return renderCardFace(c, cls, `--fan-rot:${rot}deg;--fan-y:${lift}px`);
           })
           .join('');
 

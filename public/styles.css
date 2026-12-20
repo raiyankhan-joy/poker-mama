@@ -4619,26 +4619,89 @@ button:active:not(:disabled),
   background: radial-gradient(circle at 50% 42%, #0e261f 0%, #060b14 75%);
 }
 
+.t29-screen {
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 44%, rgba(34, 62, 46, 0.42) 0%, rgba(12, 10, 9, 0.96) 72%),
+    #0b0908;
+}
+
+.t29-top-bar {
+  background: linear-gradient(180deg, rgba(22, 16, 13, 0.96) 0%, rgba(13, 10, 8, 0.96) 100%) !important;
+  border-bottom: 1px solid rgba(217, 175, 86, 0.24) !important;
+}
+
 .t29-arena {
   flex: 1;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 84px 36px;
+  padding: 46px 96px 40px;
   position: relative;
   overflow: hidden;
 }
 
 .t29-table-shell {
   position: relative;
-  width: min(860px, 100%);
-  height: min(410px, 100%);
-  min-height: 210px;
+  width: min(880px, 100%);
+  height: min(420px, 100%);
+  min-height: 220px;
+  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.72));
 }
 
+/* Handcrafted Mahogany Wood & Stitched Espresso Leather Rail (immune to Poker blue theme) */
+.t29-table-shell .table-rail {
+  background:
+    linear-gradient(160deg, #6e3d1e 0%, #4a2510 28%, #2e1508 65%, #1d0d05 100%) !important;
+  border: 2.5px solid #8a552c !important;
+  box-shadow:
+    inset 0 2px 5px rgba(255, 224, 175, 0.24),
+    inset 0 -8px 18px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(229, 184, 75, 0.28),
+    0 24px 60px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* Rich Royal Emerald Casino Baize with Warm Overhead Spotlight & Woven Texture */
 .t29-felt {
   overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(45, 160, 104, 0.34) 0%, transparent 72%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 2px, transparent 2px, transparent 6px),
+    radial-gradient(ellipse at 50% 44%, #186b46 0%, #0e4a30 54%, #072819 100%) !important;
+  border: 2px solid rgba(229, 184, 75, 0.42) !important;
+  box-shadow:
+    inset 0 0 55px rgba(0, 0, 0, 0.62),
+    inset 0 0 0 5px rgba(10, 32, 21, 0.45) !important;
+}
+
+.t29-felt .felt-inner-ring {
+  border: 1.5px solid rgba(229, 184, 75, 0.26) !important;
+  box-shadow: inset 0 0 0 4px rgba(229, 184, 75, 0.06);
+}
+
+.t29-felt-emblem {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(229, 184, 75, 0.16);
+  box-shadow: inset 0 0 0 6px rgba(229, 184, 75, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.t29-felt-emblem span {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(229, 184, 75, 0.14);
 }
 
 .t29-seat {
@@ -4649,86 +4712,160 @@ button:active:not(:disabled),
   align-items: center;
 }
 
-.t29-pos-top { top: 0%; left: 50%; transform: translate(-50%, -44%); }
-.t29-pos-bottom { bottom: 0%; left: 50%; transform: translate(-50%, 42%); }
-.t29-pos-left { left: 0%; top: 50%; transform: translate(-44%, -50%); }
-.t29-pos-right { right: 0%; top: 50%; transform: translate(44%, -50%); }
+.t29-pos-top { top: 0%; left: 50%; transform: translate(-50%, -46%); }
+.t29-pos-bottom { bottom: 0%; left: 50%; transform: translate(-50%, 44%); }
+.t29-pos-left { left: 0%; top: 50%; transform: translate(-46%, -50%); }
+.t29-pos-right { right: 0%; top: 50%; transform: translate(46%, -50%); }
 
+/* Realistic Crimson-and-Gold Fanned Card Backs */
 .t29-fan-backs {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  margin-bottom: -8px;
+  margin-bottom: -10px;
+  padding: 0 8px;
 }
 
 .t29-mini-back {
   width: 24px;
-  height: 34px;
+  height: 35px;
   border-radius: 4px;
-  margin-left: -10px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  margin-left: -11px;
+  background:
+    repeating-linear-gradient(45deg, rgba(245, 208, 122, 0.16) 0px, rgba(245, 208, 122, 0.16) 2px, transparent 2px, transparent 5px),
+    linear-gradient(155deg, #9b1c26 0%, #6d1018 100%);
+  border: 1.5px solid #f5e6c4;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(229, 184, 75, 0.35);
+  transform-origin: bottom center;
 }
 
 .t29-mini-back:first-child {
   margin-left: 0;
 }
 
+/* Tactile Warm Obsidian & Brass Player Medallion Seat */
 .t29-seat-card {
-  min-width: 138px;
-  padding: 7px 11px;
-  border-radius: 11px;
-  background: linear-gradient(180deg, rgba(20, 29, 41, 0.96) 0%, rgba(11, 17, 27, 0.96) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
-  font-size: 0.76rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 158px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(31, 24, 20, 0.96) 0%, rgba(16, 12, 10, 0.98) 100%);
+  border: 1.5px solid rgba(217, 175, 86, 0.26);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 232, 185, 0.14);
+  color: #f8f4ea;
+  font-size: 0.78rem;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.t29-seat-card.team-a { border-left: 3px solid #188c66; }
-.t29-seat-card.team-b { border-left: 3px solid #d9534f; }
+.t29-seat-card.team-a { border-color: rgba(52, 211, 153, 0.42); }
+.t29-seat-card.team-b { border-color: rgba(248, 113, 113, 0.42); }
 .t29-seat-card.active-turn {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(229, 184, 75, 0.55), 0 8px 22px rgba(0, 0, 0, 0.55);
+  border-color: #f4c95d;
+  box-shadow:
+    0 0 0 2px rgba(244, 201, 93, 0.55),
+    0 0 22px rgba(244, 201, 93, 0.32),
+    0 10px 26px rgba(0, 0, 0, 0.65);
+  transform: scale(1.03);
+}
+
+.t29-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  color: #fffdf7;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.22), 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.t29-avatar.a {
+  background: linear-gradient(145deg, #1a8a63 0%, #0d4f38 100%);
+  border: 2px solid #5eead4;
+}
+
+.t29-avatar.b {
+  background: linear-gradient(145deg, #b92b35 0%, #6e151b 100%);
+  border: 2px solid #fca5a5;
+}
+
+.t29-seat-body {
+  flex: 1;
+  min-width: 0;
 }
 
 .t29-seat-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   font-weight: 800;
+}
+
+.t29-seat-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
 }
 
 .t29-team-badge {
   font-size: 0.6rem;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.t29-team-badge.a { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+.t29-team-badge.b { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+
+.t29-caller-chip {
+  font-size: 0.58rem;
   padding: 1px 6px;
   border-radius: 999px;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, #f4c95d, #c98a1e);
+  color: #1f1404;
+  white-space: nowrap;
 }
-
-.t29-team-badge.a { background: rgba(24, 140, 102, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
-.t29-team-badge.b { background: rgba(217, 83, 79, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); }
 
 .t29-seat-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 0.68rem;
-  color: #94a3b8;
+  gap: 8px;
+  font-size: 0.67rem;
+  color: #b7a99a;
   margin-top: 2px;
 }
 
 .t29-seat-act {
-  margin-top: 4px;
-  display: inline-block;
-  padding: 1px 7px;
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(229, 184, 75, 0.16);
-  border: 1px solid rgba(229, 184, 75, 0.35);
-  font-size: 0.66rem;
+  background: linear-gradient(135deg, #2d2013, #19110a);
+  border: 1px solid rgba(244, 201, 93, 0.65);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+  font-size: 0.64rem;
   font-weight: 800;
   color: #fde68a;
+  white-space: nowrap;
 }
 
 .t29-center-cluster {
@@ -4737,21 +4874,24 @@ button:active:not(:disabled),
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  justify-content: space-between;
+  padding: 36px 24px 28px;
   pointer-events: none;
   z-index: 4;
 }
 
+/* Engraved Brass & Mahogany Score Plaque (tucked cleanly above trick zone) */
 .t29-center-hud {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 16px;
+  gap: 14px;
+  padding: 7px 20px;
   border-radius: 999px;
-  background: rgba(6, 12, 20, 0.62);
-  border: 1px solid rgba(229, 184, 75, 0.35);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+  background: linear-gradient(180deg, rgba(24, 17, 12, 0.86) 0%, rgba(12, 9, 6, 0.92) 100%);
+  border: 1.5px solid rgba(229, 184, 75, 0.48);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 232, 185, 0.16);
 }
 
 .t29-hud-chip {
@@ -4764,27 +4904,26 @@ button:active:not(:disabled),
 .t29-hud-lbl {
   font-size: 0.54rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #94a3b8;
+  letter-spacing: 0.14em;
+  color: #c8b698;
 }
 
 .t29-hud-chip strong {
-  font-size: 0.86rem;
-  color: #f8fafc;
+  font-size: 0.9rem;
+  color: #fff8e7;
 }
 
 .t29-hud-divider {
   width: 1px;
   height: 22px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(229, 184, 75, 0.26);
 }
 
 .t29-last-trick-bar {
-  margin-bottom: 6px;
-  padding: 3px 10px;
+  padding: 3px 12px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(245, 197, 66, 0.3);
+  background: rgba(18, 13, 9, 0.72);
+  border: 1px solid rgba(229, 184, 75, 0.35);
   color: #fde68a;
   font-size: 0.7rem;
   font-weight: 700;
@@ -4792,8 +4931,9 @@ button:active:not(:disabled),
 
 .t29-trick-zone {
   position: relative;
-  width: 210px;
-  height: 150px;
+  width: 230px;
+  height: 156px;
+  margin: auto 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4805,27 +4945,33 @@ button:active:not(:disabled),
 
 .t29-trick-slot.trick-top { top: 0; left: 50%; transform: translateX(-50%); }
 .t29-trick-slot.trick-bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
-.t29-trick-slot.trick-left { left: 10px; top: 50%; transform: translateY(-50%); }
-.t29-trick-slot.trick-right { right: 10px; top: 50%; transform: translateY(-50%); }
+.t29-trick-slot.trick-left { left: 8px; top: 50%; transform: translateY(-50%); }
+.t29-trick-slot.trick-right { right: 8px; top: 50%; transform: translateY(-50%); }
 
 .t29-trick-hint {
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(253, 230, 138, 0.72);
   font-size: 0.78rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(12, 9, 6, 0.45);
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 184, 75, 0.22);
 }
 
 .t29-round-detail {
   font-size: 0.85rem;
-  color: #e2e8f0;
+  color: #f1e9db;
   margin: 8px 0 14px;
   line-height: 1.5;
 }
 
-/* 29 Bottom Action Dock & Hand */
+/* 29 Bottom Mahogany Card Tray & Hand */
 .t29-dock {
-  background: rgba(9, 14, 24, 0.97);
-  border-top: 1px solid var(--border-subtle);
-  padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(22, 16, 13, 0.96) 0%, rgba(11, 8, 7, 0.99) 100%);
+  border-top: 1.5px solid rgba(217, 175, 86, 0.28);
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55);
+  padding: 9px 14px calc(12px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4846,84 +4992,145 @@ button:active:not(:disabled),
 .t29-trump-picker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-wrap: wrap;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(245, 197, 66, 0.3);
-  padding: 4px 10px;
-  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(42, 30, 21, 0.92), rgba(24, 17, 12, 0.96));
+  border: 1px solid rgba(229, 184, 75, 0.42);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 232, 185, 0.14);
+  padding: 5px 12px;
+  border-radius: 12px;
   font-size: 0.8rem;
 }
 
 .t29-bid-readout strong {
-  color: var(--gold);
-  font-size: 0.95rem;
+  color: #f4c95d;
+  font-size: 1rem;
 }
 
 .t29-sm-btn {
-  padding: 5px 12px !important;
+  padding: 6px 13px !important;
   font-size: 0.78rem !important;
-  border-radius: 8px !important;
+  border-radius: 9px !important;
 }
 
 .t29-suit-btn {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
-  padding: 5px 11px;
-  border-radius: 8px;
-  font-size: 0.82rem;
+  border: 1px solid rgba(229, 184, 75, 0.28);
+  background: rgba(255, 248, 231, 0.08);
+  color: #fff8e7;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 0.84rem;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
 
 .t29-suit-btn.red { color: #f87171; }
-.t29-suit-btn:hover { border-color: var(--gold); background: rgba(245, 197, 66, 0.16); }
+.t29-suit-btn:hover {
+  border-color: #f4c95d;
+  background: rgba(244, 201, 93, 0.18);
+  transform: translateY(-2px);
+}
 
+/* Arc-Fanned Real Ivory Physical Playing Cards */
 .t29-my-hand {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 6px;
+  gap: 0;
   flex-wrap: nowrap;
   overflow-x: auto;
   max-width: 100%;
-  padding: 4px 4px 2px;
+  padding: 10px 14px 4px;
 }
 
 .t29-card {
-  width: 60px;
-  height: 84px;
+  width: 66px;
+  height: 94px;
   flex-shrink: 0;
   position: relative;
-  border-radius: 7px;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  border-radius: 9px;
+  background: linear-gradient(160deg, #fffefb 0%, #f6efe0 100%) !important;
+  border: 1.5px solid #dfd3bd !important;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+  color: #16181d;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.t29-card.red {
+  color: #b91c1c !important;
+}
+
+.t29-my-hand .t29-card {
+  margin-left: -10px;
+  transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-y, 0px));
+  transform-origin: bottom center;
+}
+
+.t29-my-hand .t29-card:first-child {
+  margin-left: 0;
+}
+
+.t29-card .card-corner-br {
+  position: absolute;
+  bottom: 4px;
+  right: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.95;
+  transform: rotate(180deg);
+  font-size: 0.62rem;
+  font-weight: 800;
+  opacity: 0.72;
+}
+
+.t29-card.small .card-corner-br {
+  display: none;
 }
 
 .t29-card.t29-playable {
   cursor: pointer;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.45);
+  border-color: #eab308 !important;
+  box-shadow:
+    0 0 0 2px rgba(244, 201, 93, 0.45),
+    0 10px 22px rgba(0, 0, 0, 0.56);
 }
 
 .t29-card.t29-playable:hover {
-  transform: translateY(-6px);
+  transform: rotate(0deg) translateY(-14px) scale(1.06);
+  z-index: 20;
+  box-shadow:
+    0 0 0 2px #f4c95d,
+    0 16px 28px rgba(0, 0, 0, 0.65);
 }
 
 .t29-card.t29-dim {
-  opacity: 0.42;
+  opacity: 0.46;
+  filter: saturate(0.55);
   cursor: not-allowed;
+}
+
+.t29-card.winning-card {
+  border-color: #f4c95d !important;
+  box-shadow:
+    0 0 0 3px rgba(244, 201, 93, 0.85),
+    0 0 24px rgba(244, 201, 93, 0.65) !important;
+  transform: scale(1.08);
 }
 
 .t29-pt-dot {
   position: absolute;
-  bottom: 2px;
-  right: 3px;
-  font-size: 0.56rem;
+  top: 4px;
+  right: 4px;
+  font-size: 0.54rem;
   font-weight: 900;
-  color: #047857;
-  background: rgba(16, 185, 129, 0.16);
-  padding: 0 3px;
+  color: #065f46;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 0 4px;
   border-radius: 4px;
 }
 
@@ -4933,24 +5140,42 @@ button:active:not(:disabled),
     font-size: 0.78rem;
   }
 
+  .t29-arena {
+    padding: 34px 48px 30px;
+  }
+
   .t29-seat-card {
-    min-width: 96px;
-    padding: 4px 7px;
+    min-width: 112px;
+    padding: 5px 8px 5px 6px;
+    gap: 6px;
     font-size: 0.66rem;
   }
 
+  .t29-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 0.64rem;
+  }
+
   .t29-card {
-    width: 40px;
-    height: 56px;
+    width: 48px;
+    height: 68px;
+  }
+
+  .t29-my-hand .t29-card {
+    margin-left: -6px;
   }
 }
 
 @media (max-height: 540px) and (orientation: landscape) {
-  .t29-arena { padding: 6px 12px; }
-  .t29-seat-card { min-width: 100px; padding: 3px 7px; font-size: 0.64rem; }
-  .t29-trick-zone { width: 170px; height: 112px; }
+  .t29-arena { padding: 24px 62px 22px; }
+  .t29-seat-card { min-width: 110px; padding: 4px 8px 4px 6px; font-size: 0.64rem; }
+  .t29-avatar { width: 22px; height: 22px; font-size: 0.6rem; }
+  .t29-center-cluster { padding: 14px 16px 12px; }
+  .t29-trick-zone { width: 170px; height: 110px; }
   .t29-dock { padding: 4px 10px; gap: 4px; }
-  .t29-card { width: 42px; height: 58px; }
+  .t29-my-hand { padding: 4px 8px 2px; }
+  .t29-card { width: 46px; height: 64px; }
 }
 
 /* ================= HUMAN-CRAFTED EDITORIAL CASINO POLISH (v50) ================= */
