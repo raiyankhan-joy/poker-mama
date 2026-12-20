@@ -147,6 +147,7 @@
         seenCardKeys.clear();
         seenLogIds.clear();
         gameScreen.classList.add('hidden');
+        window.t29UI?.hide();
         lobbyScreen.classList.remove('hidden');
         syncLobbyHistoryUrl();
         exitMobileLandscapeFullscreen();
@@ -169,6 +170,7 @@
         if (seatsLayer) seatsLayer.dataset.sig = '';
         if (communityCardsEl) communityCardsEl.dataset.sig = '';
         gameScreen.classList.add('hidden');
+        window.t29UI?.hide();
         lobbyScreen.classList.remove('hidden');
         syncLobbyHistoryUrl();
         exitMobileLandscapeFullscreen();
@@ -177,6 +179,13 @@
         hostId = msg.hostId;
         myId = msg.myId;
         isSpectatorMode = Boolean(msg.isSpectator);
+        if (msg.state && msg.state.gameType === '29') {
+          const wasOutside = !window.t29UI?.isActive();
+          if (wasOutside) pushGameHistoryState(msg.state.roomId);
+          window.t29UI?.handleGameState(msg);
+          return;
+        }
+        window.t29UI?.hide();
         const wasInLobby = gameScreen.classList.contains('hidden');
         currentState = msg.state;
         if (currentState.serverNow) {
@@ -3140,8 +3149,8 @@
   }
 
   window.addEventListener('popstate', () => {
-    // Pressing browser Back while inside a game table cleanly returns to the Lobby!
-    if (!gameScreen.classList.contains('hidden')) {
+    // Pressing browser Back while inside a game table (Poker or 29) cleanly returns to the Lobby!
+    if (!gameScreen.classList.contains('hidden') || window.t29UI?.isActive()) {
       historyInGame = false;
       send({ type: 'leave_room' });
       leaveVoiceChat(false);
@@ -3149,11 +3158,18 @@
       currentState = null;
       pendingAction = false;
       gameScreen.classList.add('hidden');
+      window.t29UI?.hide();
       lobbyScreen.classList.remove('hidden');
       exitMobileLandscapeFullscreen();
       showToast('Returned to Lobby');
     }
   });
+
+  // Expose lightweight bridge for modular 29 Card Game UI (public/t29.js)
+  window.__pokerSend = send;
+  window.__pokerToast = showToast;
+  window.__enterTableOrientation = () => enterMobileLandscapeFullscreen();
+  window.__exitTableOrientation = () => exitMobileLandscapeFullscreen();
 
   // Live Server Latency (Ping) & Presence Heartbeat every 5 seconds
   setInterval(() => {

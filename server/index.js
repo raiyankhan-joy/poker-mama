@@ -9,6 +9,8 @@ const zlib = require('zlib');
 const { WSServer } = require('./wsServer');
 const { PokerGame, PHASES } = require('./pokerEngine');
 const { pickBotName, decideBotAction } = require('./aiBot');
+const { TwentyNineGame, T29_PHASES } = require('./twentyNineEngine');
+const { decide29BotAction } = require('./twentyNineBot');
 const { StatsStorage } = require('./storage');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -115,7 +117,66 @@ function clearRoomTimers(room) {
   }
 }
 
+function schedule29NextStep(room) {
+  clearRoomTimers(room);
+  const game = room.game;
+  if (!game) return;
+
+  if (game.phase === T29_PHASES.ROUND_END && game.roundEndRevealEndsAt) {
+    const waitMs = Math.max(500, game.roundEndRevealEndsAt - Date.now());
+    room.nextHandTimer = setTimeout(() => {
+      room.nextHandTimer = null;
+      if (!rooms.has(game.roomId)) return;
+      if (room.game.phase !== T29_PHASES.ROUND_END) return;
+      const res = room.game.startRound();
+      if (!res.error) {
+        broadcastRoomState(room);
+        schedule29NextStep(room);
+      }
+    }, waitMs);
+    return;
+  }
+
+  if (
+    game.phase === T29_PHASES.LOBBY ||
+    game.phase === T29_PHASES.ROUND_END ||
+    game.phase === T29_PHASES.MATCH_OVER
+  ) {
+    return;
+  }
+
+  const active = game.players[game.currentTurnIndex];
+  if (!active || !active.isBot) return;
+
+  const delay = 850 + crypto.randomInt(0, 450);
+  room.botTimer = setTimeout(() => {
+    room.botTimer = null;
+    if (!rooms.has(game.roomId)) return;
+    const curr = game.players[game.currentTurnIndex];
+    if (!curr || !curr.isBot) return;
+
+    const decision = decide29BotAction(game, curr);
+    if (!decision) return;
+
+    if (decision.type === 'bid') {
+      game.handleBid(curr.id, decision.action, decision.amount || 0);
+    } else if (decision.type === 'set_trump') {
+      game.handleSetTrump(curr.id, decision.suit);
+    } else if (decision.type === 'reveal_trump') {
+      game.handleRevealTrump(curr.id);
+    } else if (decision.type === 'play_card') {
+      game.handlePlayCard(curr.id, decision.cardCode);
+    }
+    broadcastRoomState(room);
+    schedule29NextStep(room);
+  }, delay);
+}
+
 function scheduleNextStep(room) {
+  if (room.gameType === '29') {
+    schedule29NextStep(room);
+    return;
+  }
   clearRoomTimers(room);
 
   const game = room.game;
@@ -242,6 +303,7 @@ function getPublicRoomsList() {
     const host = g.players.find((p) => p.id === room.hostId);
     list.push({
       codeRequired: true,
+      gameType: room.gameType || 'poker',
       status: isOpen ? 'OPEN' : 'LIVE',
       hostName: host ? host.name : 'Host',
       hostAvatar: host && host.avatar ? host.avatar : '🕶️',
@@ -598,6 +660,49 @@ function createNewRoomForClient(client, opts) {
   return room;
 }
 
+function createNew29RoomForClient(client, opts = {}) {
+  leaveCurrentRoom(client);
+
+  const playerName = (opts.playerName || 'Player 1').trim().slice(0, 18) || 'Player 1';
+  const playerAvatar = sanitizeAvatar(opts.avatar);
+  const fillWithBots = Boolean(opts.fillWithBots);
+  const targetScore = Math.min(12, Math.max(3, Math.floor(Number(opts.targetScore) || 6)));
+  const isPublic = opts.isPublic !== false;
+
+  const roomId = generateRoomCode();
+  const game = new TwentyNineGame(roomId, { targetScore, isPublic });
+
+  const playerId = client.id;
+  game.addPlayer({ id: playerId, name: playerName, isBot: false, avatar: playerAvatar });
+
+  const room = {
+    gameType: '29',
+    game,
+    hostId: playerId,
+    isQuickMatch: false,
+    clients: new Map([[playerId, client]]),
+    spectators: new Map(),
+    voicePeers: new Map(),
+    botTimer: null,
+    turnTimer: null,
+    runoutTimer: null,
+    nextHandTimer: null
+  };
+
+  rooms.set(roomId, room);
+  socketSessionMap.set(client.id, { roomId, playerId });
+
+  if (fillWithBots) {
+    game.fillBots();
+    game.startRound();
+  }
+
+  broadcastRoomState(room);
+  client.sendJSON({ type: 'voice_state', peers: serializeVoicePeers(room) });
+  scheduleNextStep(room);
+  return room;
+}
+
 function serializeVoicePeers(room) {
   if (!room || !room.voicePeers) return [];
   const list = [];
@@ -627,7 +732,16 @@ wss.on('connection', (client) => {
       }
 
       case 'create_room': {
-        createNewRoomForClient(client, msg);
+        if (msg.gameType === '29') {
+          createNew29RoomForClient(client, msg);
+        } else {
+          createNewRoomForClient(client, msg);
+        }
+        break;
+      }
+
+      case 't29_create_room': {
+        createNew29RoomForClient(client, msg);
         break;
       }
 
@@ -640,6 +754,7 @@ wss.on('connection', (client) => {
 
         let matchedRoom = null;
         for (const room of rooms.values()) {
+          if ((room.gameType || 'poker') !== 'poker') continue;
           const g = room.game;
           if (room.isQuickMatch && g.phase === PHASES.LOBBY && g.players.length < g.maxPlayers) {
             if (g.startingCoins === preferredCoins) {
@@ -845,12 +960,92 @@ wss.on('connection', (client) => {
           client.sendJSON({ type: 'error', message: 'Only the host can start the game.' });
           return;
         }
+        if (ctx.room.gameType === '29') {
+          if (ctx.room.game.players.length < 4) {
+            ctx.room.game.fillBots();
+          }
+          const res = ctx.room.game.startRound();
+          if (res.error) {
+            client.sendJSON({ type: 'error', message: res.error });
+            return;
+          }
+          broadcastRoomState(ctx.room);
+          scheduleNextStep(ctx.room);
+          break;
+        }
         if (!ctx.room.game.canStartGame()) {
           client.sendJSON({ type: 'error', message: 'Need at least 2 players to start.' });
           return;
         }
         ctx.room.game.startHand({ animatedRunout: true });
         broadcastEvent(ctx.room, { type: 'action_sfx', action: 'deal' });
+        broadcastRoomState(ctx.room);
+        scheduleNextStep(ctx.room);
+        break;
+      }
+
+      case 't29_bid': {
+        const ctx = getSessionContext(client.id);
+        if (!ctx || ctx.room.gameType !== '29') return;
+        const res = ctx.room.game.handleBid(ctx.playerId, msg.action, msg.amount);
+        if (res.error) {
+          client.sendJSON({ type: 'error', message: res.error });
+          return;
+        }
+        broadcastRoomState(ctx.room);
+        scheduleNextStep(ctx.room);
+        break;
+      }
+
+      case 't29_set_trump': {
+        const ctx = getSessionContext(client.id);
+        if (!ctx || ctx.room.gameType !== '29') return;
+        const res = ctx.room.game.handleSetTrump(ctx.playerId, msg.suit);
+        if (res.error) {
+          client.sendJSON({ type: 'error', message: res.error });
+          return;
+        }
+        broadcastRoomState(ctx.room);
+        scheduleNextStep(ctx.room);
+        break;
+      }
+
+      case 't29_reveal_trump': {
+        const ctx = getSessionContext(client.id);
+        if (!ctx || ctx.room.gameType !== '29') return;
+        const res = ctx.room.game.handleRevealTrump(ctx.playerId);
+        if (res.error) {
+          client.sendJSON({ type: 'error', message: res.error });
+          return;
+        }
+        broadcastRoomState(ctx.room);
+        scheduleNextStep(ctx.room);
+        break;
+      }
+
+      case 't29_play_card': {
+        const ctx = getSessionContext(client.id);
+        if (!ctx || ctx.room.gameType !== '29') return;
+        const res = ctx.room.game.handlePlayCard(ctx.playerId, msg.cardCode);
+        if (res.error) {
+          client.sendJSON({ type: 'error', message: res.error });
+          return;
+        }
+        broadcastRoomState(ctx.room);
+        scheduleNextStep(ctx.room);
+        break;
+      }
+
+      case 't29_next_round': {
+        const ctx = getSessionContext(client.id);
+        if (!ctx || ctx.room.gameType !== '29') return;
+        if (ctx.room.game.phase !== T29_PHASES.ROUND_END && ctx.room.game.phase !== T29_PHASES.MATCH_OVER) return;
+        clearRoomTimers(ctx.room);
+        const res = ctx.room.game.startRound();
+        if (res.error) {
+          client.sendJSON({ type: 'error', message: res.error });
+          return;
+        }
         broadcastRoomState(ctx.room);
         scheduleNextStep(ctx.room);
         break;

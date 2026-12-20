@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Real-Life Online Texas Hold'em</title>
-  <link rel="stylesheet" href="styles.css?v=44" />
+  <link rel="stylesheet" href="styles.css?v=46" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -85,12 +85,21 @@
         </div>
       </div>
 
-      <div class="lobby-grid">
+      <div class="game-mode-switcher" id="game-mode-switcher" role="tablist">
+        <button type="button" id="mode-tab-poker" class="mode-switch-btn active" role="tab">
+          ♠ Texas Hold'em
+        </button>
+        <button type="button" id="mode-tab-29" class="mode-switch-btn" role="tab">
+          ♦ 29 Card Game (২৯)
+        </button>
+      </div>
+
+      <div class="lobby-grid" id="poker-lobby-grid">
         <!-- Create New Table Card -->
         <div class="lobby-card">
           <div class="card-header">
-            <h2>♠ Create New Table</h2>
-            <span class="fee-pill">1 🪙 / Round</span>
+            <h2><span class="card-suit-mark">♠</span> Create Table</h2>
+            <span class="fee-pill">1 Coin / Round</span>
           </div>
 
           <div class="form-group">
@@ -126,14 +135,14 @@
 
           <div class="lobby-cta-stack">
             <button id="btn-create-solo" class="btn btn-gold btn-lg">
-              <span>🤖</span> Play vs AI Bots
+              Play vs AI Bots
             </button>
             <div class="create-actions">
               <button id="btn-create-online" class="btn btn-emerald btn-lg">
-                <span>🌐</span> Create Room
+                Create Private Room
               </button>
               <button id="btn-quick-match" class="btn btn-sapphire btn-lg">
-                <span>⚡</span> Quick Match
+                Quick Match
               </button>
             </div>
           </div>
@@ -142,14 +151,14 @@
         <!-- Join Online Room + Live Tables Card -->
         <div class="lobby-card join-card">
           <div class="card-header">
-            <h2>🌐 Live Tables &amp; Join</h2>
-            <button id="btn-global-leaderboard" class="icon-btn ranks-btn" title="Global Leaderboard">🏆 Ranks</button>
+            <h2><span class="card-suit-mark red">♦</span> Live Tables &amp; Join</h2>
+            <button id="btn-global-leaderboard" class="icon-btn ranks-btn" title="Global Leaderboard">Leaderboard</button>
           </div>
 
           <div class="join-inline-row">
             <input id="room-code-input" class="room-code-input" type="text" maxlength="120" placeholder="ENTER ROOM CODE" />
             <button id="btn-join-room" class="btn btn-gold" title="Join table with Room Code">Join</button>
-            <button id="btn-watch-room" class="btn btn-watch-violet" title="Watch live table with Room Code">👁️ Watch</button>
+            <button id="btn-watch-room" class="btn btn-watch-violet" title="Watch live table with Room Code">Watch</button>
           </div>
 
           <div class="live-tables-section">
@@ -173,6 +182,62 @@
                 <div>No active public tables right now.<br/>Create a room or hit <strong>Quick Match</strong> to deal!</div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 29 Card Game Lobby Panel (Shown when user selects 29 mode) -->
+      <div class="lobby-grid hidden" id="t29-lobby-grid">
+        <div class="lobby-card">
+          <div class="card-header">
+            <h2><span class="card-suit-mark">♠</span> 29 Card Game (২৯)</h2>
+            <span class="fee-pill">4 Players &bull; 2 Teams</span>
+          </div>
+
+          <div class="form-group">
+            <label>Match Target Score (Set Points)</label>
+            <div class="selector-grid" id="t29-target-selector">
+              <button type="button" class="sel-btn active" data-target="6">6 Pts</button>
+              <button type="button" class="sel-btn" data-target="9">9 Pts</button>
+              <button type="button" class="sel-btn" data-target="12">12 Pts</button>
+            </div>
+          </div>
+
+          <div class="t29-rules-mini">
+            <div><strong>Card Points (Total 29):</strong> J = 3 &bull; 9 = 2 &bull; A = 1 &bull; 10 = 1 &bull; Last Trick = +1</div>
+            <div><strong>Rules:</strong> Bid 16–28 after 4 cards &bull; Secret Trump (রং) &bull; Pair (K+Q) = &plusmn;4</div>
+          </div>
+
+          <div class="lobby-cta-stack">
+            <button id="btn-t29-solo" class="btn btn-gold btn-lg">
+              Play 29 vs 3 AI Bots
+            </button>
+            <button id="btn-t29-create" class="btn btn-emerald btn-lg">
+              Create Private 29 Room
+            </button>
+          </div>
+        </div>
+
+        <div class="lobby-card join-card">
+          <div class="card-header">
+            <h2><span class="card-suit-mark red">♥</span> Join 29 Room</h2>
+            <span class="fee-pill">Code Protected</span>
+          </div>
+
+          <div class="join-inline-row">
+            <input id="t29-room-code-input" class="room-code-input" type="text" maxlength="120" placeholder="ENTER 29 ROOM CODE" />
+            <button id="btn-t29-join" class="btn btn-gold">Join 29</button>
+          </div>
+
+          <div class="t29-guide-box">
+            <h4>How to Play 29 (২৯ খেলার নিয়ম):</h4>
+            <ul>
+              <li><strong>Teams:</strong> You + Partner (Top) vs Left + Right opponents.</li>
+              <li><strong>Bidding:</strong> First 4 cards dealt → Call <strong>16 to 28</strong> or Pass.</li>
+              <li><strong>Secret Trump (রং):</strong> Highest bidder picks a hidden Trump suit, then 4 more cards are dealt.</li>
+              <li><strong>Reveal Trump:</strong> When you have no cards of the lead suit, tap <strong>Reveal Trump</strong>!</li>
+              <li><strong>Win:</strong> Bidding team must score &ge; their bid to earn +1 Set Point.</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -433,6 +498,104 @@
     </aside>
   </section>
 
+  <!-- ================= 29 CARD GAME SCREEN ================= -->
+  <section id="t29-screen" class="game-screen t29-screen hidden">
+    <header class="top-bar t29-top-bar">
+      <div class="top-left">
+        <div class="mini-logo">🃏 29 MAMA</div>
+        <div class="room-badge" id="t29-room-badge" title="Click to copy 29 Room Code">
+          <span>ROOM:</span>
+          <strong id="t29-display-code">------</strong>
+          <span class="copy-icon">📋</span>
+        </div>
+        <div class="meta-pill">Round <strong id="t29-display-round">0</strong></div>
+        <div class="meta-pill phase-pill" id="t29-display-trick">LOBBY</div>
+      </div>
+
+      <div class="top-right">
+        <div class="meta-pill t29-score-pill" id="t29-team-score">Team A 0 &bull; Team B 0</div>
+        <div class="meta-pill" id="t29-round-pts">Pts A:0 &bull; B:0</div>
+        <div class="meta-pill" id="t29-bid-pill">Bid: —</div>
+        <div class="meta-pill t29-trump-pill" id="t29-trump-pill">Trump: —</div>
+        <button id="btn-t29-leave" class="icon-btn danger" title="Leave 29 Table">Leave</button>
+      </div>
+    </header>
+
+    <main class="t29-arena">
+      <div class="t29-table-felt">
+        <div id="t29-seat-top" class="t29-seat t29-pos-top"></div>
+        <div id="t29-seat-left" class="t29-seat t29-pos-left"></div>
+        <div id="t29-seat-right" class="t29-seat t29-pos-right"></div>
+        <div id="t29-seat-bottom" class="t29-seat t29-pos-bottom"></div>
+
+        <div class="t29-center-cluster">
+          <div id="t29-last-trick-bar" class="t29-last-trick-bar hidden"></div>
+          <div id="t29-trick-zone" class="t29-trick-zone"></div>
+        </div>
+
+        <!-- 29 Waiting Room Overlay -->
+        <div id="t29-waiting-overlay" class="table-overlay hidden">
+          <div class="overlay-box">
+            <h3>🃏 29 Waiting Room</h3>
+            <p>Share Room Code <strong id="t29-wait-code" class="highlight-code">------</strong></p>
+            <div class="overlay-stats">
+              <span>Players: <strong id="t29-wait-count">1/4</strong></span>
+              <span>Mode: <strong>4-Player Teams (A vs B)</strong></span>
+            </div>
+            <div id="t29-host-controls" class="overlay-actions">
+              <button id="btn-t29-add-bot" class="btn btn-sapphire">+ Add AI Bot</button>
+              <button id="btn-t29-remove-bot" class="btn btn-outline">- Remove Bot</button>
+              <button id="btn-t29-start" class="btn btn-gold">▶ Start 29 Match</button>
+            </div>
+            <p id="t29-nonhost-msg" class="wait-msg hidden">Waiting for host to start the 29 match...</p>
+          </div>
+        </div>
+
+        <!-- 29 Round End / Match Over Overlay -->
+        <div id="t29-round-overlay" class="table-overlay hidden">
+          <div class="overlay-box">
+            <h3 id="t29-round-title">Round Complete</h3>
+            <div id="t29-round-detail" class="t29-round-detail"></div>
+            <div class="overlay-actions">
+              <button id="btn-t29-next-round" class="btn btn-gold">Next Round →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="t29-dock">
+      <div class="t29-dock-header">
+        <div id="t29-turn-status" class="turn-status">Waiting...</div>
+
+        <!-- Bidding Bar -->
+        <div id="t29-bid-bar" class="t29-bid-bar hidden">
+          <button type="button" id="btn-t29-bid-minus" class="step-btn">−</button>
+          <span class="t29-bid-readout">Bid <strong id="t29-bid-val">16</strong></span>
+          <button type="button" id="btn-t29-bid-plus" class="step-btn">+</button>
+          <button type="button" id="btn-t29-bid-confirm" class="btn btn-gold t29-sm-btn">Call Bid</button>
+          <button type="button" id="btn-t29-pass" class="btn btn-outline t29-sm-btn">Pass</button>
+        </div>
+
+        <!-- Secret Trump Suit Picker -->
+        <div id="t29-trump-picker" class="t29-trump-picker hidden">
+          <span>Choose Secret Trump:</span>
+          <button type="button" class="t29-suit-btn" data-suit="S">♠ Spades</button>
+          <button type="button" class="t29-suit-btn red" data-suit="H">♥ Hearts</button>
+          <button type="button" class="t29-suit-btn red" data-suit="D">♦ Diamonds</button>
+          <button type="button" class="t29-suit-btn" data-suit="C">♣ Clubs</button>
+        </div>
+
+        <!-- Reveal Trump Button -->
+        <button type="button" id="btn-t29-reveal-trump" class="btn btn-gold t29-sm-btn hidden">
+          🃏 Reveal Trump (রং দেখো)
+        </button>
+      </div>
+
+      <div id="t29-my-hand" class="t29-my-hand"></div>
+    </footer>
+  </section>
+
   <!-- Poker Hand Rankings Modal -->
   <div id="rules-modal" class="modal hidden">
     <div class="modal-content">
@@ -551,7 +714,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=44"></script>
-  <script defer src="app.js?v=44"></script>
+  <script defer src="sound.js?v=46"></script>
+  <script defer src="app.js?v=46"></script>
+  <script defer src="t29.js?v=46"></script>
 </body>
 </html>

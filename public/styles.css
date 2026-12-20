@@ -4512,3 +4512,517 @@ button:active:not(:disabled),
     animation: none !important;
   }
 }
+
+/* ================= POKER / 29 MODE SWITCHER & 29 CARD GAME UI ================= */
+.game-mode-switcher {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  margin: 0 auto 18px;
+  border-radius: 999px;
+  background: rgba(10, 17, 30, 0.9);
+  border: 1px solid rgba(245, 197, 66, 0.28);
+  width: fit-content;
+  display: flex;
+}
+
+.mode-switch-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.88rem;
+  font-weight: 800;
+  padding: 9px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.mode-switch-btn:hover {
+  color: #f8fafc;
+}
+
+.mode-switch-btn.active {
+  background: linear-gradient(135deg, #f5c542, #d99b18);
+  color: #1a1203;
+  box-shadow: 0 4px 14px rgba(245, 197, 66, 0.35);
+}
+
+.t29-rules-mini {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(245, 197, 66, 0.2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.t29-rules-mini strong {
+  color: #fde68a;
+}
+
+.t29-guide-box {
+  margin-top: 14px;
+  background: rgba(5, 10, 18, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+.t29-guide-box h4 {
+  margin: 0 0 8px;
+  color: #fde68a;
+  font-size: 0.9rem;
+}
+
+.t29-guide-box ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+/* 29 Table Screen */
+.t29-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #0d221c 0%, #060b14 75%);
+}
+
+.t29-arena {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  position: relative;
+}
+
+.t29-table-felt {
+  position: relative;
+  width: min(860px, 100%);
+  height: 100%;
+  max-height: 460px;
+  border-radius: 36px;
+  background: radial-gradient(ellipse at center, #136f4a 0%, #0a442d 65%, #052518 100%);
+  border: 4px solid rgba(245, 197, 66, 0.45);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 18px 44px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.t29-seat {
+  position: absolute;
+  z-index: 6;
+}
+
+.t29-pos-top { top: 10px; left: 50%; transform: translateX(-50%); }
+.t29-pos-bottom { bottom: 10px; left: 50%; transform: translateX(-50%); }
+.t29-pos-left { left: 12px; top: 50%; transform: translateY(-50%); }
+.t29-pos-right { right: 12px; top: 50%; transform: translateY(-50%); }
+
+.t29-seat-card {
+  min-width: 132px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(9, 15, 26, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-size: 0.76rem;
+}
+
+.t29-seat-card.team-a { border-left: 3px solid #34d399; }
+.t29-seat-card.team-b { border-left: 3px solid #f87171; }
+.t29-seat-card.active-turn {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.5);
+}
+
+.t29-seat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.t29-team-badge {
+  font-size: 0.62rem;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.t29-seat-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.t29-seat-act {
+  margin-top: 3px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.t29-center-cluster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.t29-last-trick-bar {
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(245, 197, 66, 0.3);
+  color: #fde68a;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.t29-trick-zone {
+  position: relative;
+  width: 210px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.t29-trick-slot {
+  position: absolute;
+}
+
+.t29-trick-slot.trick-top { top: 0; left: 50%; transform: translateX(-50%); }
+.t29-trick-slot.trick-bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
+.t29-trick-slot.trick-left { left: 10px; top: 50%; transform: translateY(-50%); }
+.t29-trick-slot.trick-right { right: 10px; top: 50%; transform: translateY(-50%); }
+
+.t29-trick-hint {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.t29-round-detail {
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  margin: 8px 0 14px;
+  line-height: 1.5;
+}
+
+/* 29 Bottom Action Dock & Hand */
+.t29-dock {
+  background: rgba(9, 14, 24, 0.97);
+  border-top: 1px solid var(--border-subtle);
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.t29-dock-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.t29-bid-bar,
+.t29-trump-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(245, 197, 66, 0.3);
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+.t29-bid-readout strong {
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+.t29-sm-btn {
+  padding: 5px 12px !important;
+  font-size: 0.78rem !important;
+  border-radius: 8px !important;
+}
+
+.t29-suit-btn {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.t29-suit-btn.red { color: #f87171; }
+.t29-suit-btn:hover { border-color: var(--gold); background: rgba(245, 197, 66, 0.16); }
+
+.t29-my-hand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 4px 4px 2px;
+}
+
+.t29-card {
+  width: 54px;
+  height: 76px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.t29-card.t29-playable {
+  cursor: pointer;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.45);
+}
+
+.t29-card.t29-playable:hover {
+  transform: translateY(-6px);
+}
+
+.t29-card.t29-dim {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.t29-pt-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 0.56rem;
+  font-weight: 900;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.16);
+  padding: 0 3px;
+  border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+  .mode-switch-btn {
+    padding: 8px 13px;
+    font-size: 0.78rem;
+  }
+
+  .t29-seat-card {
+    min-width: 96px;
+    padding: 4px 7px;
+    font-size: 0.66rem;
+  }
+
+  .t29-card {
+    width: 40px;
+    height: 56px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .t29-arena { padding: 6px 12px; }
+  .t29-seat-card { min-width: 100px; padding: 3px 7px; font-size: 0.64rem; }
+  .t29-trick-zone { width: 170px; height: 112px; }
+  .t29-dock { padding: 4px 10px; gap: 4px; }
+  .t29-card { width: 42px; height: 58px; }
+}
+
+/* ================= HUMAN-CRAFTED EDITORIAL CASINO POLISH (v46) ================= */
+body {
+  background: #0b1017;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lobby-screen {
+  background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(18, 56, 44, 0.42), #0b1017 65%);
+}
+
+.lobby-bg-glow {
+  opacity: 0.25;
+}
+
+.brand-suits {
+  filter: none;
+  font-size: 1.25rem;
+  gap: 12px;
+  opacity: 0.9;
+}
+
+.brand-header h1 {
+  filter: none;
+  background: linear-gradient(180deg, #fae3a2 0%, #d9a73e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 8px;
+}
+
+.brand-bangla-slogan {
+  color: #d6c598;
+  text-shadow: none;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.brand-subtitle {
+  color: #7c8ca3;
+  font-size: 0.84rem;
+}
+
+.player-name-bar {
+  background: #121923;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.lobby-card {
+  background: #121923;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+  border-radius: 16px;
+}
+
+.lobby-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+}
+
+.card-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.card-suit-mark {
+  color: #e5b84b;
+  font-size: 1.05rem;
+}
+
+.card-suit-mark.red {
+  color: #e05252;
+}
+
+.sel-btn {
+  background: #192230;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.sel-btn:hover {
+  border-color: rgba(229, 184, 75, 0.45);
+  color: #ffffff;
+}
+
+.sel-btn.active {
+  background: #e5b84b;
+  border-color: #e5b84b;
+  color: #141006;
+  box-shadow: none;
+}
+
+/* Restraint & Craft: Clean matte primary Gold + refined Slate/Emerald secondary buttons (NO AI neon rainbow!) */
+.btn-gold {
+  background: #e5b84b;
+  color: #141006;
+  border: 1px solid #f0cb6e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.btn-gold:hover {
+  background: #ecc460;
+  filter: none;
+}
+
+.btn-emerald {
+  background: #146c50;
+  color: #f0fdf4;
+  border: 1px solid #1e8a68;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+.btn-emerald:hover {
+  background: #198261;
+  filter: none;
+}
+
+.btn-sapphire {
+  background: #1d293b;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+.btn-sapphire:hover {
+  background: #26354d;
+  border-color: rgba(229, 184, 75, 0.45);
+  color: #ffffff;
+  filter: none;
+}
+
+.btn-watch-violet {
+  background: #1d293b;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.btn-watch-violet:hover {
+  background: #27364f;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  filter: none;
+}
+
+.live-tables-section {
+  background: #0d131c;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.game-mode-switcher {
+  background: #121923;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mode-switch-btn.active {
+  background: #e5b84b;
+  color: #141006;
+  box-shadow: none;
+}
