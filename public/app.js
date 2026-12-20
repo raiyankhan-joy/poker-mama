@@ -90,7 +90,7 @@
   const btnRaise = $('btn-raise');
   const raiseBtnTitle = $('raise-btn-title');
   const raiseBtnSub = $('raise-btn-sub');
-  const quickBetButtons = document.querySelectorAll('.q-btn');
+  const quickBetButtons = document.querySelectorAll('#raise-panel .q-btn');
 
   // Side drawer & modals
   const sideDrawer = $('side-drawer');
@@ -883,10 +883,35 @@
   });
 
   // ================= TABLE INTERACTIONS =================
+  function copyTextReliably(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+    } else {
+      fallbackCopyText(text);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (_) {}
+  }
+
   function copyInviteLink() {
     if (!currentState) return;
     const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(currentState.roomId)}`;
-    navigator.clipboard?.writeText(inviteUrl).catch(() => {});
+    copyTextReliably(inviteUrl);
     showToast(`🔗 Invite Link copied! Share with friends to join Room ${currentState.roomId}.`);
   }
 
