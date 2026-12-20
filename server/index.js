@@ -438,7 +438,10 @@ async function resolveIceServers() {
 }
 
 // ================= ADMIN LIVE MONITOR & LOGS (SECRET-KEY ONLY) =================
-const ADMIN_SECRET = process.env.ADMIN_SECRET || 'PM-ADMIN-29X9-JOY';
+const DEFAULT_ADMIN_HASH = '6cc704d23b5ea814add34cf7ea5f2332ce5accbf360202a133eabf41ed9f4596';
+const ADMIN_SECRET_HASH = process.env.ADMIN_SECRET
+  ? crypto.createHash('sha256').update(process.env.ADMIN_SECRET).digest('hex')
+  : DEFAULT_ADMIN_HASH;
 const ADMIN_LOGS = [];
 const MAX_ADMIN_LOGS = 200;
 
@@ -483,9 +486,10 @@ function isAdminAuthorized(req) {
       provided = (parsed.searchParams.get('key') || '').trim();
     } catch (_) {}
   }
-  if (!provided || !ADMIN_SECRET) return false;
+  if (!provided || !ADMIN_SECRET_HASH) return false;
   const a = crypto.createHash('sha256').update(provided).digest();
-  const b = crypto.createHash('sha256').update(ADMIN_SECRET).digest();
+  const b = Buffer.from(ADMIN_SECRET_HASH, 'hex');
+  if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
 }
 
