@@ -5096,17 +5096,25 @@ body {
   color: #141006;
 }
 
-/* ================= SYMMETRICAL STUDIO LOBBY LAYOUT (v56) ================= */
+/* ================= UNIVERSAL MULTI-DEVICE RESPONSIVE SYSTEM (v57) ================= */
+/* Covers: Desktop/Mac/Windows, Laptop, iPad/Tablet, Foldable Open & Cover, iPhone/Android Portrait & Landscape */
+.lobby-screen {
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
 .lobby-container {
+  width: 100%;
   max-width: 980px;
+  margin: 0 auto;
   position: relative;
 }
 
 .lobby-top-utility {
+  width: 100%;
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  margin-bottom: -18px;
+  margin-bottom: -26px;
   position: relative;
   z-index: 60;
 }
@@ -5122,19 +5130,23 @@ body {
 }
 
 .brand-header {
+  width: 100%;
   margin-bottom: 16px;
+  text-align: center;
 }
 
 .brand-header h1 {
-  font-size: clamp(2.2rem, 4.6vw, 3.1rem);
-  letter-spacing: 10px;
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  letter-spacing: clamp(4px, 0.9vw, 10px);
 }
 
 .player-name-bar {
+  width: 100%;
   max-width: 460px;
   margin: 0 auto 14px;
   padding: 10px 18px;
   gap: 12px;
+  box-sizing: border-box;
 }
 
 .player-name-bar label {
@@ -5146,6 +5158,7 @@ body {
 
 .player-name-bar input {
   flex: 1;
+  min-width: 0;
   background: #0a0f17;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
@@ -5163,6 +5176,7 @@ body {
 }
 
 .lobby-card {
+  min-width: 0;
   border-top: 2px solid rgba(229, 184, 75, 0.42);
 }
 
@@ -5184,6 +5198,7 @@ body {
 
 .t29-team-pill {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -5226,10 +5241,37 @@ body {
   line-height: 1.55;
 }
 
-@media (max-width: 768px) {
+/* iPad, Android Tablets & Unfolded Foldables (700px – 1024px) */
+@media (min-width: 700px) and (max-width: 1024px) {
+  .lobby-container {
+    max-width: 880px;
+  }
+
+  .lobby-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .lobby-card {
+    padding: 18px 16px;
+  }
+
+  .t29-table-felt {
+    width: min(760px, calc(100vw - 32px));
+    max-height: 54dvh;
+  }
+
+  .t29-card {
+    width: 48px;
+    height: 68px;
+  }
+}
+
+/* Standard Mobile Phones Portrait (<= 699px: iPhone, Samsung, Pixel, Xiaomi) */
+@media (max-width: 699px) {
   .lobby-top-utility {
     justify-content: center;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .lobby-top-utility .download-dropdown-menu {
@@ -5238,8 +5280,99 @@ body {
     transform: translateX(-50%);
   }
 
+  .lobby-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
   .player-name-bar {
     max-width: 100%;
     padding: 9px 12px;
+  }
+
+  .game-mode-switcher {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .mode-switch-btn {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lobby-card {
+    padding: 16px 14px;
+  }
+
+  .t29-arena {
+    padding: 8px 8px;
+  }
+
+  .t29-table-felt {
+    border-radius: 22px;
+    border-width: 3px;
+  }
+
+  .t29-trick-zone {
+    width: 160px;
+    height: 120px;
+  }
+
+  .t29-my-hand {
+    gap: 4px;
+    justify-content: flex-start;
+  }
+}
+
+/* Narrow / Foldable Cover Screens & Compact Phones (<= 380px: Galaxy Z Fold Cover, iPhone SE) */
+@media (max-width: 380px) {
+  .lobby-screen {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(20px, env(safe-area-inset-bottom));
+  }
+
+  .brand-header h1 {
+    font-size: 1.65rem;
+    letter-spacing: 3px;
+  }
+
+  .brand-subtitle {
+    font-size: 0.72rem;
+  }
+
+  .selector-grid,
+  .selector-grid.coins-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .create-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .join-inline-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .t29-matchup-strip {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .t29-card {
+    width: 34px;
+    height: 48px;
+  }
+}
+
+/* Mobile Landscape Safe-Area Insets for 29 Table (Notch / Dynamic Island / Gesture Bar) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .t29-arena {
+    padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  }
+
+  .t29-dock {
+    padding: 4px max(10px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
 }
