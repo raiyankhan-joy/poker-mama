@@ -4862,167 +4862,234 @@ button:active:not(:disabled),
   .t29-card { width: 42px; height: 58px; }
 }
 
-/* ================= HUMAN-CRAFTED EDITORIAL CASINO POLISH (v46) ================= */
+/* ================= HUMAN-CRAFTED EDITORIAL CASINO POLISH (v50) ================= */
 body {
-  background: #0b1017;
+  background: #090e14;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 .lobby-screen {
-  background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(18, 56, 44, 0.42), #0b1017 65%);
+  padding: 16px 18px 24px;
+  background:
+    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(16, 78, 58, 0.48), transparent 65%),
+    radial-gradient(circle at 85% 90%, rgba(180, 128, 36, 0.1), transparent 45%),
+    #090e14;
 }
 
 .lobby-bg-glow {
-  opacity: 0.25;
+  opacity: 0.2;
+}
+
+.brand-header {
+  margin-bottom: 12px;
 }
 
 .brand-suits {
   filter: none;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   gap: 12px;
-  opacity: 0.9;
+  margin-bottom: 2px;
+  opacity: 0.92;
 }
 
 .brand-header h1 {
   filter: none;
-  background: linear-gradient(180deg, #fae3a2 0%, #d9a73e 100%);
+  font-size: clamp(2rem, 4.2vw, 2.85rem);
+  background: linear-gradient(180deg, #fff1c9 0%, #e5b84b 58%, #be8c28 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: 8px;
+  margin: 0;
 }
 
 .brand-bangla-slogan {
-  color: #d6c598;
+  color: #e4d3a4;
   text-shadow: none;
-  font-size: 1.02rem;
+  font-size: 0.96rem;
   font-weight: 700;
+  margin: 3px 0 3px;
 }
 
 .brand-subtitle {
-  color: #7c8ca3;
-  font-size: 0.84rem;
+  color: #8495ad;
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.install-app-row {
+  margin-top: 8px;
 }
 
 .player-name-bar {
-  background: #121923;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  background: linear-gradient(180deg, #141d29 0%, #101722 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+}
+
+.game-mode-switcher {
+  background: #0f1620;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+  margin: 0 auto 14px;
+  padding: 4px;
+}
+
+.mode-switch-btn {
+  min-width: 112px;
+  padding: 8px 22px;
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
+}
+
+.mode-switch-btn.active {
+  background: linear-gradient(180deg, #f2ca68 0%, #dca836 100%);
+  color: #141006;
+  box-shadow: 0 2px 10px rgba(229, 184, 75, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.lobby-grid {
+  gap: 18px;
 }
 
 .lobby-card {
-  background: #121923;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+  background: linear-gradient(180deg, #141d29 0%, #0f1620 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   border-radius: 16px;
+  padding: 20px 22px;
 }
 
 .lobby-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+  border-color: rgba(229, 184, 75, 0.28);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.card-header {
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .card-header h2 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  font-size: 1.04rem;
   font-weight: 700;
-  color: #f1f5f9;
+  color: #f4f7fb;
 }
 
 .card-suit-mark {
   color: #e5b84b;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
 }
 
 .card-suit-mark.red {
   color: #e05252;
 }
 
+.form-group {
+  margin-bottom: 12px;
+}
+
 .sel-btn {
-  background: #192230;
+  background: #182230;
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: #cbd5e1;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .sel-btn:hover {
   border-color: rgba(229, 184, 75, 0.45);
   color: #ffffff;
+  background: #1e2a3b;
 }
 
 .sel-btn.active {
-  background: #e5b84b;
-  border-color: #e5b84b;
+  background: linear-gradient(180deg, #f2ca68 0%, #dca836 100%);
+  border-color: #f2ca68;
   color: #141006;
-  box-shadow: none;
+  box-shadow: 0 2px 10px rgba(229, 184, 75, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-/* Restraint & Craft: Clean matte primary Gold + refined Slate/Emerald secondary buttons (NO AI neon rainbow!) */
+/* Tactile bespoke casino buttons — zero neon rainbow clutter */
 .btn-gold {
-  background: #e5b84b;
+  background: linear-gradient(180deg, #f2ca68 0%, #d9a432 100%);
   color: #141006;
-  border: 1px solid #f0cb6e;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  border: 1px solid #f5d684;
+  box-shadow: 0 4px 14px rgba(217, 164, 50, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .btn-gold:hover {
-  background: #ecc460;
+  background: linear-gradient(180deg, #f7d57e 0%, #e4b140 100%);
   filter: none;
 }
 
 .btn-emerald {
-  background: #146c50;
+  background: linear-gradient(180deg, #17805e 0%, #0f6247 100%);
   color: #f0fdf4;
-  border: 1px solid #1e8a68;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  border: 1px solid #229c74;
+  box-shadow: 0 4px 12px rgba(15, 98, 71, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-emerald:hover {
-  background: #198261;
+  background: linear-gradient(180deg, #1b926c 0%, #137455 100%);
   filter: none;
 }
 
 .btn-sapphire {
-  background: #1d293b;
-  color: #e2e8f0;
+  background: linear-gradient(180deg, #212e42 0%, #182232 100%);
+  color: #e6edf7;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .btn-sapphire:hover {
-  background: #26354d;
+  background: linear-gradient(180deg, #293952 0%, #1f2c40 100%);
   border-color: rgba(229, 184, 75, 0.45);
   color: #ffffff;
   filter: none;
 }
 
-.btn-watch-violet {
-  background: #1d293b;
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: none;
-}
-
-.btn-watch-violet:hover {
-  background: #27364f;
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
-  filter: none;
-}
-
 .live-tables-section {
-  background: #0d131c;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #0b1018;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-.game-mode-switcher {
-  background: #121923;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+/* Bespoke tactile in-game Poker & 29 table polish */
+.table-felt {
+  background: radial-gradient(ellipse at 50% 45%, #167c53 0%, #0d5438 58%, #073121 100%);
 }
 
-.mode-switch-btn.active {
-  background: #e5b84b;
+.seat-box {
+  background: linear-gradient(180deg, rgba(20, 29, 41, 0.96) 0%, rgba(12, 18, 28, 0.96) 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.act-fold {
+  background: linear-gradient(180deg, #d94141 0%, #a82828 100%);
+  border: 1px solid rgba(252, 165, 165, 0.28);
+}
+
+.act-call {
+  background: linear-gradient(180deg, #2a66c7 0%, #1d4a96 100%);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+}
+
+.act-check {
+  background: linear-gradient(180deg, #17805e 0%, #0f6247 100%);
+  border: 1px solid rgba(110, 231, 183, 0.28);
+}
+
+.act-raise {
+  background: linear-gradient(180deg, #f2ca68 0%, #d9a432 100%);
+  border: 1px solid #f5d684;
   color: #141006;
-  box-shadow: none;
 }
