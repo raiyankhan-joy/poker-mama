@@ -133,7 +133,7 @@ console.log('Running POOKER automated verification tests...\n');
   console.log('✓ Test 3 passed: Board fee, strict privacy, Raise/Call/Check/Fold, and Showdown pot payout');
 }
 
-// 4. Test Win by Fold + Optional Show Cards
+// 4. Test Win by Fold -> All Players' Cards Revealed for 10s (Including Folded Players)
 {
   const game = new PokerGame('TEST02', { maxPlayers: 2, startingCoins: 20 });
   game.addPlayer({ id: 'p1', name: 'Alice' });
@@ -142,20 +142,23 @@ console.log('Running POOKER automated verification tests...\n');
 
   const first = game.players[game.currentTurnIndex];
   const other = game.players.find((p) => p.id !== first.id);
+
+  // Mid-hand: other player's cards MUST stay strictly private
+  const midView = game.getStateForPlayer(first.id);
+  assert.strictEqual(midView.players.find((p) => p.id === other.id).holeCards, null, 'Opponent cards stay hidden mid-hand');
+
   game.handleAction(first.id, 'fold');
 
   assert.strictEqual(game.phase, PHASES.SHOWDOWN);
   assert.strictEqual(other.coins, 21, 'Winner takes 2-coin pot (19 + 2 = 21)');
 
-  // Before showing, loser still cannot see winner's cards
-  const viewBeforeShow = game.getStateForPlayer(first.id);
-  assert.strictEqual(viewBeforeShow.players.find((p) => p.id === other.id).holeCards, null);
-
-  // Winner chooses to show cards
-  assert.strictEqual(game.handleAction(other.id, 'show').ok, true);
-  const viewAfterShow = game.getStateForPlayer(first.id);
-  assert.strictEqual(viewAfterShow.players.find((p) => p.id === other.id).holeCards.length, 2);
-  console.log('✓ Test 4 passed: Fold win & optional Show Cards mechanic');
+  // At round end (SHOWDOWN), ALL players' cards (even folded!) are revealed + 10s timer is set
+  const viewByFolder = game.getStateForPlayer(first.id);
+  const viewByWinner = game.getStateForPlayer(other.id);
+  assert.strictEqual(viewByFolder.players.find((p) => p.id === other.id).holeCards.length, 2, 'Winner cards revealed at round end');
+  assert.strictEqual(viewByWinner.players.find((p) => p.id === first.id).holeCards.length, 2, 'Folded player cards revealed at round end');
+  assert(viewByFolder.showdownRevealEndsAt && viewByFolder.showdownRevealEndsAt > Date.now(), '10s reveal timer should be set');
+  console.log('✓ Test 4 passed: Fold win reveals ALL players cards (even folded) with 10s reveal timer');
 }
 
 console.log('\n🎉 All POOKER tests passed successfully!\n');

@@ -109,6 +109,10 @@ function clearRoomTimers(room) {
     clearTimeout(room.runoutTimer);
     room.runoutTimer = null;
   }
+  if (room.nextHandTimer) {
+    clearTimeout(room.nextHandTimer);
+    room.nextHandTimer = null;
+  }
 }
 
 function scheduleNextStep(room) {
@@ -124,16 +128,33 @@ function scheduleNextStep(room) {
       const more = game.stepAllInRunout();
       broadcastEvent(room, { type: 'action_sfx', action: 'deal' });
       broadcastRoomState(room);
-      if (more || game.allInRunoutPending) {
-        scheduleNextStep(room);
-      }
+      scheduleNextStep(room);
     }, 1000);
+    return;
+  }
+
+  // 1.5) Auto-reveal all players' cards for 10 seconds at SHOWDOWN, then start next round automatically
+  if (game.phase === PHASES.SHOWDOWN) {
+    const funded = game.players.filter((p) => p.coins >= game.boardFee && (p.isBot || p.connected));
+    if (funded.length >= 2 && game.showdownRevealEndsAt) {
+      const waitMs = Math.max(500, game.showdownRevealEndsAt - Date.now());
+      room.nextHandTimer = setTimeout(() => {
+        room.nextHandTimer = null;
+        if (!rooms.has(game.roomId)) return;
+        if (room.game.phase !== PHASES.SHOWDOWN) return;
+        const res = room.game.startHand({ animatedRunout: true });
+        if (!res.error) {
+          broadcastEvent(room, { type: 'action_sfx', action: 'deal' });
+        }
+        broadcastRoomState(room);
+        scheduleNextStep(room);
+      }, waitMs);
+    }
     return;
   }
 
   if (
     game.phase === PHASES.LOBBY ||
-    game.phase === PHASES.SHOWDOWN ||
     game.phase === PHASES.GAME_OVER
   ) {
     return;

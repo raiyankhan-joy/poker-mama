@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Real-Life Online Texas Hold'em</title>
-  <link rel="stylesheet" href="styles.css?v=43" />
+  <link rel="stylesheet" href="styles.css?v=44" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -465,16 +465,19 @@
         <h3>📊 Live Table Leaderboard &amp; Stats</h3>
         <button id="btn-close-stats" class="close-x">✕</button>
       </div>
+      <p class="stats-rank-note">Ranked by Loan-Adjusted Net P/L &bull; Real Worth = Cash + Lent &minus; Borrowed</p>
       <div class="stats-table-wrap">
         <table class="stats-table">
           <thead>
             <tr>
+              <th>Rank</th>
               <th>Player</th>
-              <th>Coins</th>
+              <th>Cash</th>
+              <th>Loan (+/-)</th>
+              <th>Real Worth</th>
               <th>Net P/L</th>
-              <th>Hands</th>
-              <th>Wins</th>
-              <th>Biggest Pot</th>
+              <th>Hands / Wins</th>
+              <th>Best Pot</th>
             </tr>
           </thead>
           <tbody id="stats-table-body"></tbody>
@@ -548,7 +551,7 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=43"></script>
-  <script defer src="app.js?v=43"></script>
+  <script defer src="sound.js?v=44"></script>
+  <script defer src="app.js?v=44"></script>
 </body>
 </html>

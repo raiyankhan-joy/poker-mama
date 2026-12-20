@@ -36,6 +36,8 @@ class PokerGame {
     this.bigBlindIndex = -1;
     this.currentTurnIndex = -1;
     this.turnExpiresAt = null;
+    this.showdownRevealDurationMs = 10000;
+    this.showdownRevealEndsAt = null;
     this.allInRunoutPending = false;
 
     this.deck = null;
@@ -248,6 +250,7 @@ class PokerGame {
     this.streetRaiseCount = 0;
     this.lastWinners = [];
     this.shuffleProof = null;
+    this.showdownRevealEndsAt = null;
     this.allInRunoutPending = false;
     this._equityCache.clear();
 
@@ -660,6 +663,13 @@ class PokerGame {
       this.phase = PHASES.SHOWDOWN;
       this.currentTurnIndex = -1;
       this.turnExpiresAt = null;
+      this.showdownRevealEndsAt = Date.now() + this.showdownRevealDurationMs;
+      // Reveal every dealt player's cards at round end (even folded players!)
+      for (const p of this.players) {
+        if (p.holeCards.length === 2) {
+          p.showCards = true;
+        }
+      }
       this.shuffleProof = this.deck ? this.deck.getProof() : null;
       this._recordHandHistory();
       return;
@@ -841,11 +851,16 @@ class PokerGame {
     this.phase = PHASES.SHOWDOWN;
     this.currentTurnIndex = -1;
     this.turnExpiresAt = null;
+    this.showdownRevealEndsAt = Date.now() + this.showdownRevealDurationMs;
     this.allInRunoutPending = false;
     this.currentBet = 0;
     this.streetRaiseCount = 0;
     for (const p of this.players) {
       p.roundBet = 0;
+      // Reveal every dealt player's cards at round end (even folded players!)
+      if (p.holeCards.length === 2) {
+        p.showCards = true;
+      }
     }
     this.shuffleProof = this.deck ? this.deck.getProof() : null;
 
@@ -1074,10 +1089,10 @@ class PokerGame {
       const revealCards =
         p.id === viewerId ||
         p.showCards ||
-        (this.phase === PHASES.SHOWDOWN && !p.folded && this.getPlayersInHand().length > 1);
+        (this.phase === PHASES.SHOWDOWN && p.holeCards.length === 2);
 
       let showdownHand = null;
-      if (revealCards && p.holeCards.length === 2 && this.communityCards.length >= 3 && !p.folded) {
+      if (revealCards && p.holeCards.length === 2 && this.communityCards.length >= 3) {
         const ev = evaluateBestHand([...p.holeCards, ...this.communityCards]);
         if (ev) {
           showdownHand = { name: ev.name, detail: ev.detail };
@@ -1134,6 +1149,8 @@ class PokerGame {
       minRaise: this.minRaise,
       turnExpiresAt: this.turnExpiresAt,
       turnDurationMs: this.turnDurationMs,
+      showdownRevealEndsAt: this.showdownRevealEndsAt,
+      showdownRevealDurationMs: this.showdownRevealDurationMs,
       serverNow: Date.now(),
       allInRunoutPending: this.allInRunoutPending,
       communityCards: this.communityCards,

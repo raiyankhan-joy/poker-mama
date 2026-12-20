@@ -290,8 +290,9 @@
     }
   }
 
-  // ================= ULTRA-LIGHTWEIGHT 4Hz TURN TIMER (ZERO 60FPS REFLOW LAG!) =================
+  // ================= ULTRA-LIGHTWEIGHT 4Hz TURN & SHOWDOWN TIMER (ZERO 60FPS REFLOW LAG!) =================
   let lastRenderedTurnSec = -1;
+  let lastRenderedShowdownSec = -1;
   setInterval(() => {
     if (gameScreen.classList.contains('hidden')) return;
     if (currentState && currentState.turnExpiresAt) {
@@ -315,6 +316,29 @@
       }
     } else {
       lastRenderedTurnSec = -1;
+    }
+
+    if (currentState && currentState.phase === 'SHOWDOWN' && currentState.showdownRevealEndsAt) {
+      const now = Date.now() + serverClockOffset;
+      const remaining = Math.max(0, currentState.showdownRevealEndsAt - now);
+      const secs = Math.ceil(remaining / 1000);
+      if (secs !== lastRenderedShowdownSec) {
+        lastRenderedShowdownSec = secs;
+        const btnNext = $('btn-next-hand');
+        if (btnNext) {
+          btnNext.textContent = secs > 0 ? `Next Round (${secs}s) →` : 'Starting Next Round...';
+        }
+        if (turnStatusText) {
+          turnStatusText.textContent =
+            secs > 0
+              ? `👁️ All Cards Revealed! Next round in ${secs}s...`
+              : 'Starting next round...';
+        }
+      }
+    } else if (lastRenderedShowdownSec !== -1) {
+      lastRenderedShowdownSec = -1;
+      const btnNext = $('btn-next-hand');
+      if (btnNext) btnNext.textContent = 'Next Round (1 🪙 Fee) →';
     }
   }, 250);
 
@@ -1475,6 +1499,7 @@
     }
 
     // 2) Showdown Banner
+    gameScreen.classList.toggle('phase-showdown', state.phase === 'SHOWDOWN');
     if (state.phase === 'SHOWDOWN' && state.lastWinners && state.lastWinners.length > 0) {
       showdownBanner.classList.remove('hidden');
       const primary = state.lastWinners[0];
@@ -1661,6 +1686,7 @@
     renderBettingControls(state);
     processPreActionQueue(state);
     renderLoanAndVoteUI(state);
+    renderStatsModal(state);
     renderActionLog(state.actionLog || []);
     renderHandHistory(state.handHistory || []);
   }
@@ -1754,20 +1780,65 @@
   }
 
   function renderStatsModal(state) {
-    if (!statsModal || statsModal.classList.contains('hidden')) return;
-    const sorted = [...state.players].sort((a, b) => b.coins - a.coins);
+    if (!statsModal || statsModal.classList.contains('hidden') || !state || !Array.isArray(state.players)) return;
+    const enriched = state.players.map((p) => {
+      const cash = p.coins || 0;
+      const loanBalance =
+        typeof p.loanBalance === 'number'
+          ? p.loanBalance
+          : (p.loanGiven || 0) - (p.loanTaken || 0);
+      const realWorth = cash + loanBalance;
+      const totalBuyIn = p.totalBuyIn || state.startingCoins || 0;
+      const netProfit =
+        typeof p.netProfit === 'number' ? p.netProfit : realWorth - totalBuyIn;
+      const handsPlayed = p.stats?.handsPlayed || 0;
+      const handsWon = p.stats?.handsWon || 0;
+      const biggestPot = p.stats?.biggestPot || 0;
+      return {
+        ...p,
+        cash,
+        loanBalance,
+        realWorth,
+        netProfit,
+        handsPlayed,
+        handsWon,
+        biggestPot
+      };
+    });
+
+    // Rank properly including Loans: Loan-Adjusted Net P/L -> Real Worth -> Hands Won -> Cash
+    const sorted = enriched.sort((a, b) => {
+      if (b.netProfit !== a.netProfit) return b.netProfit - a.netProfit;
+      if (b.realWorth !== a.realWorth) return b.realWorth - a.realWorth;
+      if (b.handsWon !== a.handsWon) return b.handsWon - a.handsWon;
+      return b.cash - a.cash;
+    });
+
     statsTableBody.innerHTML = sorted
-      .map((p) => {
-        const net = p.netProfit || 0;
-        const netClass = net > 0 ? 'pos' : net < 0 ? 'neg' : '';
+      .map((p, idx) => {
+        const rankBadge = idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`;
+        const loanHtml =
+          p.loanBalance > 0
+            ? `<span class="pos" title="Others owe ${escapeHtml(p.name)}">+${p.loanBalance}</span>`
+            : p.loanBalance < 0
+            ? `<span class="neg" title="${escapeHtml(p.name)} owes others">${p.loanBalance}</span>`
+            : '<span style="color:#64748b;">0</span>';
+        const netClass = p.netProfit > 0 ? 'pos' : p.netProfit < 0 ? 'neg' : '';
+        const statusTag = p.eliminated
+          ? ' <span style="font-size:0.68rem; color:#f87171;">(Out)</span>'
+          : p.folded && state.phase !== 'LOBBY' && state.phase !== 'SHOWDOWN'
+          ? ' <span style="font-size:0.68rem; color:#94a3b8;">(Folded)</span>'
+          : '';
         return `
-          <tr>
-            <td><strong>${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</strong>${p.id === myId ? ' (You)' : ''}</td>
-            <td style="color: var(--gold); font-weight: 800;">🪙 ${p.coins}</td>
-            <td class="net-tag ${netClass}">${net >= 0 ? '+' : ''}${net}</td>
-            <td>${p.stats?.handsPlayed || 0}</td>
-            <td>${p.stats?.handsWon || 0}</td>
-            <td>🪙 ${p.stats?.biggestPot || 0}</td>
+          <tr${p.id === myId ? ' class="stats-row-me"' : ''}>
+            <td style="font-weight:800; white-space:nowrap;">${rankBadge}</td>
+            <td><strong>${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</strong>${p.id === myId ? ' (You)' : ''}${statusTag}</td>
+            <td>🪙 ${p.cash}</td>
+            <td style="font-weight:700;">${loanHtml}</td>
+            <td style="color: var(--gold); font-weight: 800;">🪙 ${p.realWorth}</td>
+            <td class="net-tag ${netClass}">${p.netProfit >= 0 ? '+' : ''}${p.netProfit}</td>
+            <td>${p.handsPlayed} / ${p.handsWon}</td>
+            <td>🪙 ${p.biggestPot}</td>
           </tr>
         `;
       })

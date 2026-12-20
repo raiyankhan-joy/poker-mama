@@ -794,6 +794,25 @@ body {
   opacity: 0.45;
 }
 
+/* At round end (SHOWDOWN), keep every folded player's revealed cards 100% crisp & readable */
+.game-screen.phase-showdown .seat-node.folded {
+  opacity: 1;
+}
+
+.game-screen.phase-showdown .seat-node.folded .seat-box {
+  opacity: 0.72;
+}
+
+.stats-rank-note {
+  margin: -4px 0 10px;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+.stats-row-me {
+  background: rgba(245, 197, 66, 0.08);
+}
+
 .seat-node.eliminated {
   opacity: 0.3;
   filter: grayscale(1);
