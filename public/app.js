@@ -44,6 +44,9 @@
   const btnVoiceChat = $('btn-voice-chat');
   const btnVoiceMute = $('btn-voice-mute');
   const btnVoicePtt = $('btn-voice-ptt');
+  const btnT29VoiceChat = $('btn-t29-voice-chat');
+  const btnT29VoiceMute = $('btn-t29-voice-mute');
+  const btnT29VoicePtt = $('btn-t29-voice-ptt');
   const floatingPttBtn = $('floating-ptt-btn');
   const voiceAudioContainer = $('voice-audio-container');
 
@@ -2204,22 +2207,32 @@
   let speakingPollTimer = null;
 
   function updateVoiceChatButtons() {
-    if (!btnVoiceChat || !btnVoiceMute) return;
+    const peerCount = voicePeersMap.size;
+    const chatBtns = [btnVoiceChat, btnT29VoiceChat].filter(Boolean);
+    const muteBtns = [btnVoiceMute, btnT29VoiceMute].filter(Boolean);
+    const pttBtns = [btnVoicePtt, btnT29VoicePtt].filter(Boolean);
     if (voiceJoined) {
-      const peerCount = voicePeersMap.size;
-      btnVoiceChat.textContent = `📞 Leave Voice${peerCount > 0 ? ` (${peerCount})` : ''}`;
-      btnVoiceChat.classList.add('voice-active');
-      btnVoiceMute.classList.remove('hidden');
-      btnVoiceMute.textContent = voiceMuted ? '🔇 Muted' : '🎤 Mic On';
-      btnVoiceMute.classList.toggle('muted-off', voiceMuted);
-      btnVoicePtt?.classList.remove('hidden');
+      const chatLabel = `📞 Leave Voice${peerCount > 0 ? ` (${peerCount})` : ''}`;
+      const muteLabel = voiceMuted ? '🔇 Muted' : '🎤 Mic On';
+      chatBtns.forEach((b) => {
+        b.textContent = chatLabel;
+        b.classList.add('voice-active');
+      });
+      muteBtns.forEach((b) => {
+        b.classList.remove('hidden');
+        b.textContent = muteLabel;
+        b.classList.toggle('muted-off', voiceMuted);
+      });
+      pttBtns.forEach((b) => b.classList.remove('hidden'));
       floatingPttBtn?.classList.remove('hidden');
     } else {
-      const peerCount = voicePeersMap.size;
-      btnVoiceChat.textContent = peerCount > 0 ? `🎙️ Join Voice (${peerCount})` : '🎙️ Voice Chat';
-      btnVoiceChat.classList.remove('voice-active');
-      btnVoiceMute.classList.add('hidden');
-      btnVoicePtt?.classList.add('hidden');
+      const chatLabel = peerCount > 0 ? `🎙️ Join Voice (${peerCount})` : '🎙️ Voice Chat';
+      chatBtns.forEach((b) => {
+        b.textContent = chatLabel;
+        b.classList.remove('voice-active');
+      });
+      muteBtns.forEach((b) => b.classList.add('hidden'));
+      pttBtns.forEach((b) => b.classList.add('hidden'));
       floatingPttBtn?.classList.add('hidden');
     }
   }
@@ -2883,7 +2896,9 @@
     if (!voiceJoined || pttActive) return;
     pttActive = true;
     btnVoicePtt?.classList.add('ptt-live');
+    btnT29VoicePtt?.classList.add('ptt-live');
     if (btnVoicePtt) btnVoicePtt.textContent = '🔴 Talking...';
+    if (btnT29VoicePtt) btnT29VoicePtt.textContent = '🔴 Talking...';
     floatingPttBtn?.classList.add('ptt-live');
     const lbl = floatingPttBtn?.querySelector('.ptt-lbl');
     if (lbl) lbl.textContent = 'LIVE';
@@ -2896,7 +2911,9 @@
     if (!pttActive) return;
     pttActive = false;
     btnVoicePtt?.classList.remove('ptt-live');
+    btnT29VoicePtt?.classList.remove('ptt-live');
     if (btnVoicePtt) btnVoicePtt.textContent = '🗣️ Hold to Talk';
+    if (btnT29VoicePtt) btnT29VoicePtt.textContent = '🗣️ Hold to Talk';
     floatingPttBtn?.classList.remove('ptt-live');
     const lbl = floatingPttBtn?.querySelector('.ptt-lbl');
     if (lbl) lbl.textContent = 'HOLD';
@@ -2905,6 +2922,7 @@
   }
 
   btnVoicePtt?.addEventListener('pointerdown', startPtt);
+  btnT29VoicePtt?.addEventListener('pointerdown', startPtt);
   floatingPttBtn?.addEventListener('pointerdown', startPtt);
   window.addEventListener('pointerup', stopPtt);
   window.addEventListener('pointercancel', stopPtt);
@@ -2924,8 +2942,13 @@
     if (voiceJoined) leaveVoiceChat(true);
     else joinVoiceChat();
   });
+  btnT29VoiceChat?.addEventListener('click', () => {
+    if (voiceJoined) leaveVoiceChat(true);
+    else joinVoiceChat();
+  });
 
   btnVoiceMute?.addEventListener('click', toggleVoiceMute);
+  btnT29VoiceMute?.addEventListener('click', toggleVoiceMute);
 
   // ================= COIN LOAN, NEGOTIATION & UNANIMOUS END-GAME UI =================
   const loanModal = $('loan-modal');
