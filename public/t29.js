@@ -18,6 +18,42 @@
   let selectedTargetScore = 6;
   let selectedBidAmount = 16;
 
+  // Performance & zero-flicker DOM caches
+  let pendingT29State = null;
+  let t29RafId = 0;
+  let lastSeatSigs = ['', '', '', ''];
+  let lastTrickSig = '';
+  let lastHandSig = '';
+  let lastPickerSig = '';
+  let lastTrickCardCount = 0;
+  let lastTrumpRevealed = false;
+  let lastPhase = '';
+  let playActionLock = false;
+  let roundCountdownTimer = null;
+
+  function resetT29Caches() {
+    lastSeatSigs = ['', '', '', ''];
+    lastTrickSig = '';
+    lastHandSig = '';
+    lastPickerSig = '';
+    lastTrickCardCount = 0;
+    lastTrumpRevealed = false;
+    lastPhase = '';
+    playActionLock = false;
+    if (roundCountdownTimer) {
+      clearInterval(roundCountdownTimer);
+      roundCountdownTimer = null;
+    }
+  }
+
+  function playSfx(name) {
+    try {
+      if (window.pokerSound && typeof window.pokerSound.play === 'function') {
+        window.pokerSound.play(name);
+      }
+    } catch (_) {}
+  }
+
   function sendMsg(payload) {
     if (typeof window.__pokerSend === 'function') {
       window.__pokerSend(payload);
@@ -151,26 +187,47 @@
   });
 
   $('btn-t29-bid-confirm')?.addEventListener('click', () => {
+    playSfx('chip');
     sendMsg({ type: 't29_bid', action: 'bid', amount: selectedBidAmount });
   });
 
   $('btn-t29-pass')?.addEventListener('click', () => {
+    playSfx('fold');
     sendMsg({ type: 't29_bid', action: 'pass' });
   });
 
   document.querySelectorAll('#t29-trump-picker .t29-suit-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const suit = btn.dataset.suit;
-      if (suit) sendMsg({ type: 't29_set_trump', suit });
+      if (suit) {
+        playSfx('card');
+        sendMsg({ type: 't29_set_trump', suit });
+      }
     });
   });
 
   $('btn-t29-reveal-trump')?.addEventListener('click', () => {
+    playSfx('win');
     sendMsg({ type: 't29_reveal_trump' });
   });
 
   $('btn-t29-declare-pair')?.addEventListener('click', () => {
+    playSfx('win');
     sendMsg({ type: 't29_declare_pair' });
+  });
+
+  // Single delegated click listener on player's hand — zero re-binding, instant optimistic flight!
+  $('t29-my-hand')?.addEventListener('click', (e) => {
+    if (playActionLock) return;
+    const cardEl = e.target.closest('.t29-card.t29-playable');
+    if (!cardEl) return;
+    const code = cardEl.dataset.code;
+    if (!code) return;
+    playActionLock = true;
+    cardEl.classList.add('t29-flying-out');
+    playSfx('card');
+    sendMsg({ type: 't29_play_card', cardCode: code });
+    setTimeout(() => { playActionLock = false; }, 1200);
   });
 
   function updateBidDisplay() {
@@ -272,9 +329,25 @@
     const slotIds = ['t29-seat-bottom', 't29-seat-left', 't29-seat-top', 't29-seat-right'];
     const posLabels = ['You', 'Opponent', 'Partner', 'Opponent'];
 
+    // Subtle sound cues on state transitions
+    const curTrickLen = state.currentTrick ? state.currentTrick.length : 0;
+    if (curTrickLen > lastTrickCardCount) playSfx('card');
+    if (state.trumpRevealed && !lastTrumpRevealed) playSfx('win');
+    if (state.phase === 'ROUND_END' && lastPhase !== 'ROUND_END') playSfx('win');
+    lastTrickCardCount = curTrickLen;
+    lastTrumpRevealed = Boolean(state.trumpRevealed);
+    lastPhase = state.phase;
+    playActionLock = false;
+
     ordered.forEach((p, slotIdx) => {
       const el = $(slotIds[slotIdx]);
       if (!el) return;
+      const seatSig = p
+        ? `${p.id}|${p.name}|${p.team}|${p.cardCount}|${p.isCurrentTurn ? 1 : 0}|${p.isBidder ? 1 : 0}|${p.lastAction || ''}`
+        : `empty_${slotIdx}`;
+      if (lastSeatSigs[slotIdx] === seatSig) return;
+      lastSeatSigs[slotIdx] = seatSig;
+
       if (!p) {
         el.innerHTML = `<div class="t29-seat-card empty">Waiting Seat ${slotIdx + 1}...</div>`;
         return;
@@ -314,24 +387,28 @@
       `;
     });
 
-    // Center 4-card trick area
+    // Center 4-card trick area (diffed so cards animate smoothly without flickering)
     const trickZone = $('t29-trick-zone');
     if (trickZone) {
       const displayCards = state.currentTrick.length > 0
         ? state.currentTrick
         : (state.lastTrick?.cards || []);
-      const slotClasses = ['trick-bottom', 'trick-left', 'trick-top', 'trick-right'];
-      let trickHtml = '';
-      for (const entry of displayCards) {
-        const relSlot = ordered.findIndex((p) => p && p.id === entry.playerId);
-        const cls = slotClasses[relSlot >= 0 ? relSlot : 0];
-        const isWin = state.trickPausePending && state.trickWinnerId === entry.playerId ? ' winning-card' : '';
-        trickHtml += `<div class="t29-trick-slot ${cls}">${renderCardFace(entry.card, 'small' + isWin)}</div>`;
+      const trickSig = `${state.phase}|${state.trickPausePending ? state.trickWinnerId : ''}|${displayCards.map((e) => `${e.playerId}:${e.card.code}`).join(',')}`;
+      if (trickSig !== lastTrickSig) {
+        lastTrickSig = trickSig;
+        const slotClasses = ['trick-bottom', 'trick-left', 'trick-top', 'trick-right'];
+        let trickHtml = '';
+        for (const entry of displayCards) {
+          const relSlot = ordered.findIndex((p) => p && p.id === entry.playerId);
+          const cls = slotClasses[relSlot >= 0 ? relSlot : 0];
+          const isWin = state.trickPausePending && state.trickWinnerId === entry.playerId ? ' winning-card' : '';
+          trickHtml += `<div class="t29-trick-slot ${cls}">${renderCardFace(entry.card, 'small' + isWin)}</div>`;
+        }
+        if (!trickHtml && state.phase === 'PLAYING') {
+          trickHtml = '<div class="t29-trick-hint">Lead a card to start the trick</div>';
+        }
+        trickZone.innerHTML = trickHtml;
       }
-      if (!trickHtml && state.phase === 'PLAYING') {
-        trickHtml = '<div class="t29-trick-hint">Lead a card to start the trick</div>';
-      }
-      trickZone.innerHTML = trickHtml;
     }
 
     const lastTrickBar = $('t29-last-trick-bar');
@@ -464,57 +541,83 @@
     $('btn-t29-reveal-trump')?.classList.toggle('hidden', !v.canRevealTrump);
     $('btn-t29-declare-pair')?.classList.toggle('hidden', !v.canDeclarePair);
 
-    // Render viewer's hand
+    // Render viewer's hand (signature-cached so hand never flickers when bots act!)
     const myHandEl = $('t29-my-hand');
     const me = state.players.find((p) => p.id === t29MyId);
     if (myHandEl) {
-      if (me && Array.isArray(me.hand) && me.hand.length > 0) {
-        const legalSet = new Set(v.legalCards || []);
-        const canPlayNow = state.phase === 'PLAYING' && v.isMyTurn;
-        const total = me.hand.length;
-        const mid = (total - 1) / 2;
-        myHandEl.innerHTML = me.hand
-          .map((c, idx) => {
-            const isLegal = canPlayNow && legalSet.has(c.code);
-            const cls = canPlayNow ? (isLegal ? 't29-playable' : 't29-dim') : '';
-            const rot = ((idx - mid) * (total > 6 ? 2.4 : 3.2)).toFixed(1);
-            const lift = (Math.pow(idx - mid, 2) * 0.9).toFixed(1);
-            return renderCardFace(c, cls, `--fan-rot:${rot}deg;--fan-y:${lift}px`);
-          })
-          .join('');
-
-        if (canPlayNow) {
-          myHandEl.querySelectorAll('.t29-card.t29-playable').forEach((cardEl) => {
-            cardEl.addEventListener('click', () => {
-              const code = cardEl.dataset.code;
-              if (code) sendMsg({ type: 't29_play_card', cardCode: code });
-            });
-          });
+      const legalArr = v.legalCards || [];
+      const canPlayNow = state.phase === 'PLAYING' && v.isMyTurn;
+      const handCodes = me && Array.isArray(me.hand) ? me.hand.map((c) => c.code).join(',') : '';
+      const handSig = `${handCodes}|${canPlayNow ? legalArr.join(',') : 'wait'}`;
+      if (handSig !== lastHandSig) {
+        lastHandSig = handSig;
+        if (me && Array.isArray(me.hand) && me.hand.length > 0) {
+          const legalSet = new Set(legalArr);
+          const total = me.hand.length;
+          const mid = (total - 1) / 2;
+          myHandEl.innerHTML = me.hand
+            .map((c, idx) => {
+              const isLegal = canPlayNow && legalSet.has(c.code);
+              const cls = canPlayNow ? (isLegal ? 't29-playable' : 't29-dim') : '';
+              const rot = ((idx - mid) * (total > 6 ? 2.4 : 3.2)).toFixed(1);
+              const lift = (Math.pow(idx - mid, 2) * 0.9).toFixed(1);
+              return renderCardFace(c, cls, `--fan-rot:${rot}deg;--fan-y:${lift}px`);
+            })
+            .join('');
+        } else {
+          myHandEl.innerHTML = '';
         }
-      } else {
-        myHandEl.innerHTML = '';
       }
+    }
+
+    // Only run Round-End countdown interval when needed (0% idle CPU)
+    if (state.phase === 'ROUND_END' && state.roundEndRevealEndsAt) {
+      if (!roundCountdownTimer) {
+        roundCountdownTimer = setInterval(() => {
+          if (!currentT29State || currentT29State.phase !== 'ROUND_END' || !currentT29State.roundEndRevealEndsAt) {
+            clearInterval(roundCountdownTimer);
+            roundCountdownTimer = null;
+            return;
+          }
+          const rem = Math.max(0, currentT29State.roundEndRevealEndsAt - Date.now());
+          const secs = Math.ceil(rem / 1000);
+          const btn = $('btn-t29-next-round');
+          if (btn) btn.textContent = secs > 0 ? `Next Round (${secs}s) →` : 'Starting Next Round...';
+        }, 250);
+      }
+    } else if (roundCountdownTimer) {
+      clearInterval(roundCountdownTimer);
+      roundCountdownTimer = null;
     }
   }
 
-  // 10-second auto-countdown display for Round End
-  setInterval(() => {
-    if (!currentT29State || currentT29State.phase !== 'ROUND_END' || !currentT29State.roundEndRevealEndsAt) return;
-    if (t29Screen?.classList.contains('hidden')) return;
-    const rem = Math.max(0, currentT29State.roundEndRevealEndsAt - Date.now());
-    const secs = Math.ceil(rem / 1000);
-    const btn = $('btn-t29-next-round');
-    if (btn) btn.textContent = secs > 0 ? `Next Round (${secs}s) →` : 'Starting Next Round...';
-  }, 300);
+  function scheduleRenderT29(state) {
+    pendingT29State = state;
+    if (t29RafId) return;
+    t29RafId = window.requestAnimationFrame(() => {
+      t29RafId = 0;
+      if (pendingT29State) {
+        const s = pendingT29State;
+        pendingT29State = null;
+        renderT29State(s);
+      }
+    });
+  }
 
   window.t29UI = {
     handleGameState(msg) {
       t29HostId = msg.hostId;
       t29MyId = msg.myId;
-      renderT29State(msg.state);
+      scheduleRenderT29(msg.state);
     },
     hide() {
       currentT29State = null;
+      pendingT29State = null;
+      if (t29RafId) {
+        window.cancelAnimationFrame(t29RafId);
+        t29RafId = 0;
+      }
+      resetT29Caches();
       t29Screen?.classList.add('hidden');
     },
     isActive() {
