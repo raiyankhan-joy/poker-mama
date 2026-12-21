@@ -208,7 +208,7 @@ function scheduleNextStep(room) {
       broadcastEvent(room, { type: 'action_sfx', action: 'deal' });
       broadcastRoomState(room);
       scheduleNextStep(room);
-    }, 1000);
+    }, 760);
     return;
   }
 
@@ -242,9 +242,9 @@ function scheduleNextStep(room) {
   const currentPlayer = game.players[game.currentTurnIndex];
   if (!currentPlayer) return;
 
-  // 2) AI Bot turn (crisp, natural pacing: 1.1s - 1.7s)
+  // 2) AI Bot turn (snappy, fluid pacing: 580ms - 920ms)
   if (currentPlayer.isBot) {
-    const delay = 1100 + crypto.randomInt(0, 600);
+    const delay = 580 + crypto.randomInt(0, 340);
     room.botTimer = setTimeout(() => {
       room.botTimer = null;
       if (!rooms.has(game.roomId)) return;

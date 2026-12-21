@@ -182,7 +182,6 @@ body {
   align-items: center;
   gap: 16px;
   margin-bottom: 22px;
-  backdrop-filter: blur(12px);
 }
 
 .player-name-bar label {
@@ -223,8 +222,8 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: 18px;
   padding: 24px;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  contain: layout style;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
 }
 
 .card-header {
@@ -559,11 +558,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(0, 0, 0, 0.38);
+  background: rgba(0, 0, 0, 0.52);
   border: 1px solid rgba(245, 197, 66, 0.38);
   padding: 6px 20px;
   border-radius: 999px;
-  backdrop-filter: blur(4px);
 }
 
 .pot-label {
@@ -759,7 +757,7 @@ body {
   align-items: center;
   gap: 4px;
   pointer-events: auto;
-  transition: all 0.25s ease;
+  transition: transform 0.16s ease, opacity 0.16s ease;
 }
 
 .seat-cards {
@@ -893,13 +891,12 @@ body {
 .table-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(4, 12, 20, 0.76);
+  background: rgba(4, 12, 20, 0.84);
   border-radius: 238px;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 25;
-  backdrop-filter: blur(5px);
 }
 
 .overlay-box {
@@ -2183,10 +2180,9 @@ body.theme-crimson .table-felt {
   width: min(680px, 94vw);
   padding: 10px 14px;
   border-radius: 14px;
-  background: rgba(15, 23, 42, 0.95);
+  background: rgba(15, 23, 42, 0.97);
   border: 1px solid rgba(245, 197, 66, 0.6);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 22px rgba(245, 197, 66, 0.22);
-  backdrop-filter: blur(10px);
 }
 
 .table-float-banner.loan-banner {
@@ -2596,7 +2592,6 @@ body.theme-crimson .table-felt {
   letter-spacing: 0;
   font-size: 1.5rem;
   margin-bottom: 4px;
-  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
 }
 
 .brand-suits .suit-gold { color: #f5c542; }
@@ -2605,7 +2600,6 @@ body.theme-crimson .table-felt {
 .brand-header h1 {
   font-size: clamp(2.4rem, 5vw, 3.4rem);
   letter-spacing: 10px;
-  filter: drop-shadow(0 6px 24px rgba(245, 197, 66, 0.3));
 }
 
 .player-name-bar {
@@ -5849,4 +5843,43 @@ body {
   .t29-team-picker {
     grid-template-columns: 1fr;
   }
+}
+
+/* ================= GLOBAL 60 FPS SMOOTHNESS & 0MS TOUCH LAYER (v74) ================= */
+button,
+a,
+.btn,
+.icon-btn,
+.sel-btn,
+.q-btn,
+.mode-switch-btn,
+.t29-suit-btn,
+.t29-card,
+.t29-swap-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.sel-btn:active,
+.q-btn:active,
+.mode-switch-btn:active,
+.t29-suit-btn:active {
+  transform: scale(0.97);
+}
+
+.poker-table-shell,
+.seats-layer,
+.community-cards,
+.action-dock,
+.t29-dock {
+  contain: layout style;
+}
+
+.lobby-screen,
+.drawer-body,
+.modal-body,
+.t29-my-hand {
+  -webkit-overflow-scrolling: touch;
 }
