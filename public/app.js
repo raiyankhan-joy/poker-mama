@@ -491,7 +491,10 @@
   const openDownloadBtn = $('btn-open-download-modal');
   const downloadDropdownMenu = $('download-dropdown-menu');
   const downloadIosBtn = $('btn-download-ios');
-  const iosInstallGuide = $('ios-install-guide');
+  const iosInstallModal = $('ios-install-modal');
+  const closeIosModalBtn = $('btn-close-ios-modal');
+  const copyIosLinkBtn = $('btn-copy-ios-link');
+  const iosBrowserTip = $('ios-browser-tip');
   const installAppBtn = $('btn-install-app');
   let deferredInstallPrompt = null;
   const isStandaloneApp =
@@ -534,7 +537,38 @@
 
   downloadIosBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
-    iosInstallGuide?.classList.toggle('hidden');
+    closeDownloadDropdown();
+    if (iosBrowserTip) {
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/i.test(ua);
+      if (isSafari) {
+        iosBrowserTip.innerHTML = 'You are already in <strong>Safari</strong>! Follow the 3 quick steps below to install the app icon on your Home Screen:';
+      } else if (isIOS) {
+        iosBrowserTip.innerHTML = 'You are not in Safari right now. Tap <strong>Copy Link for Safari</strong> below, paste it in <strong>Safari</strong>, and add to Home Screen:';
+      } else {
+        iosBrowserTip.innerHTML = 'Apple iOS installs web apps directly from <strong>Safari</strong> (no App Store needed) for full-screen native app play:';
+      }
+    }
+    iosInstallModal?.classList.remove('hidden');
+  });
+
+  closeIosModalBtn?.addEventListener('click', () => {
+    iosInstallModal?.classList.add('hidden');
+  });
+
+  iosInstallModal?.addEventListener('click', (e) => {
+    if (e.target === iosInstallModal) iosInstallModal.classList.add('hidden');
+  });
+
+  copyIosLinkBtn?.addEventListener('click', async () => {
+    const appUrl = window.location.origin + '/';
+    try {
+      await navigator.clipboard.writeText(appUrl);
+      showToast('✅ Link copied! Open it in Safari on iPhone/iPad.');
+    } catch (_) {
+      showToast(`Open in Safari: ${appUrl}`);
+    }
   });
 
   if (installAppBtn && !isStandaloneApp) {

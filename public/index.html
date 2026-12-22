@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Online Texas Hold'em &amp; 29 Card Game</title>
-  <link rel="stylesheet" href="styles.css?v=74" />
+  <link rel="stylesheet" href="styles.css?v=75" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -35,13 +35,9 @@
               </a>
 
               <button type="button" id="btn-download-ios" class="dl-menu-item">
-                <span class="dl-m-text"><strong>iOS</strong><small>iPhone / iPad</small></span>
+                <span class="dl-m-text"><strong>iOS</strong><small>iPhone / iPad App</small></span>
                 <span class="dl-m-tag">iOS</span>
               </button>
-
-              <div id="ios-install-guide" class="ios-install-guide hidden">
-                Safari → Share → <strong>Add to Home Screen</strong>
-              </div>
 
               <a class="dl-menu-item" href="https://github.com/raiyankhan-joy/poker-mama/releases/latest/download/POKER-MAMA-Windows-EXE.zip" download="POKER-MAMA-Windows-EXE.zip" target="_blank" rel="noopener">
                 <span class="dl-m-text"><strong>Windows</strong><small>Desktop App</small></span>
@@ -721,8 +717,40 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=74"></script>
-  <script defer src="app.js?v=74"></script>
-  <script defer src="t29.js?v=74"></script>
+  <!-- iOS Install Modal (Safari Add to Home Screen) -->
+  <div id="ios-install-modal" class="modal hidden">
+    <div class="modal-content ios-modal-card">
+      <div class="modal-header">
+        <h3>📱 Install POKER MAMA on iPhone / iPad</h3>
+        <button type="button" id="btn-close-ios-modal" class="close-x">✕</button>
+      </div>
+      <div class="ios-modal-body">
+        <p id="ios-browser-tip" class="ios-browser-tip">
+          Apple iOS installs web apps directly from <strong>Safari</strong> (no App Store needed) for full-screen native app play.
+        </p>
+        <ol class="ios-steps-list">
+          <li class="ios-step-item">
+            <span class="ios-step-num">1</span>
+            <span>Open <strong>POKER MAMA</strong> in <strong>Safari</strong> on your iPhone or iPad.</span>
+          </li>
+          <li class="ios-step-item">
+            <span class="ios-step-num">2</span>
+            <span>Tap the <strong>Share</strong> button <strong>(⎋)</strong> at the bottom bar of Safari.</span>
+          </li>
+          <li class="ios-step-item">
+            <span class="ios-step-num">3</span>
+            <span>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span>
+          </li>
+        </ol>
+        <div class="ios-copy-row">
+          <button type="button" id="btn-copy-ios-link" class="btn btn-gold">📋 Copy Link for Safari</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="sound.js?v=75"></script>
+  <script defer src="app.js?v=75"></script>
+  <script defer src="t29.js?v=75"></script>
 </body>
 </html>

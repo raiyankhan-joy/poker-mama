@@ -2578,6 +2578,74 @@ body.theme-crimson .table-felt {
   line-height: 1.4;
 }
 
+.ios-modal-card {
+  max-width: 440px;
+  width: min(92vw, 440px);
+}
+
+.ios-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.ios-browser-tip {
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 197, 66, 0.1);
+  border: 1px solid rgba(245, 197, 66, 0.3);
+}
+
+.ios-steps-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+}
+
+.ios-step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.88rem;
+  color: #f1f5f9;
+  line-height: 1.4;
+}
+
+.ios-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f5c542, #d99b18);
+  color: #0b1220;
+  font-weight: 900;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ios-copy-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.ios-copy-row .btn {
+  width: 100%;
+}
+
 /* ================= AAA LUXURY VIP LOBBY REDESIGN ================= */
 .lobby-bg-glow {
   background:
