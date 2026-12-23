@@ -4910,6 +4910,11 @@ button:active:not(:disabled),
   margin-top: 2px;
 }
 
+@keyframes t29ActPop {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(0.86); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
 .t29-seat-act {
   position: absolute;
   bottom: -11px;
@@ -4924,6 +4929,7 @@ button:active:not(:disabled),
   font-weight: 800;
   color: #fde68a;
   white-space: nowrap;
+  animation: t29ActPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .t29-center-cluster {
@@ -5002,15 +5008,39 @@ button:active:not(:disabled),
   will-change: transform, opacity;
 }
 
-@keyframes t29SlideBottom { from { opacity: 0; transform: translate(-50%, 26px) scale(0.86); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-@keyframes t29SlideTop { from { opacity: 0; transform: translate(-50%, -26px) scale(0.86); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-@keyframes t29SlideLeft { from { opacity: 0; transform: translate(-26px, -50%) scale(0.86); } to { opacity: 1; transform: translate(0, -50%) scale(1); } }
-@keyframes t29SlideRight { from { opacity: 0; transform: translate(26px, -50%) scale(0.86); } to { opacity: 1; transform: translate(0, -50%) scale(1); } }
+/* Real-life physical card throw arcs from each seat onto the emerald felt (60 FPS GPU-only!) */
+@keyframes t29SlideBottom {
+  from { opacity: 0; transform: translate(-50%, 56px) scale(0.82) rotate(-4deg); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(0deg); }
+}
+@keyframes t29SlideTop {
+  from { opacity: 0; transform: translate(-50%, -56px) scale(0.82) rotate(4deg); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(0deg); }
+}
+@keyframes t29SlideLeft {
+  from { opacity: 0; transform: translate(-56px, -50%) scale(0.82) rotate(-6deg); }
+  to { opacity: 1; transform: translate(0, -50%) scale(1) rotate(0deg); }
+}
+@keyframes t29SlideRight {
+  from { opacity: 0; transform: translate(56px, -50%) scale(0.82) rotate(6deg); }
+  to { opacity: 1; transform: translate(0, -50%) scale(1) rotate(0deg); }
+}
 
-.t29-trick-slot.trick-top { top: 0; left: 50%; transform: translateX(-50%); z-index: 2; animation: t29SlideTop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.t29-trick-slot.trick-bottom { bottom: 0; left: 50%; transform: translateX(-50%); z-index: 4; animation: t29SlideBottom 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.t29-trick-slot.trick-left { left: 6px; top: 50%; transform: translateY(-50%); z-index: 3; animation: t29SlideLeft 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.t29-trick-slot.trick-right { right: 6px; top: 50%; transform: translateY(-50%); z-index: 3; animation: t29SlideRight 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Real-life trick sweep: all 4 cards glide together toward the trick winner's seat! */
+@keyframes t29SweepBottom { to { opacity: 0; transform: translate(-50%, 78px) scale(0.55); } }
+@keyframes t29SweepTop { to { opacity: 0; transform: translate(-50%, -78px) scale(0.55); } }
+@keyframes t29SweepLeft { to { opacity: 0; transform: translate(-96px, -50%) scale(0.55); } }
+@keyframes t29SweepRight { to { opacity: 0; transform: translate(96px, -50%) scale(0.55); } }
+
+.t29-trick-slot.trick-top { top: 0; left: 50%; transform: translateX(-50%); z-index: 2; animation: t29SlideTop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.t29-trick-slot.trick-bottom { bottom: 0; left: 50%; transform: translateX(-50%); z-index: 4; animation: t29SlideBottom 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.t29-trick-slot.trick-left { left: 6px; top: 50%; transform: translateY(-50%); z-index: 3; animation: t29SlideLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.t29-trick-slot.trick-right { right: 6px; top: 50%; transform: translateY(-50%); z-index: 3; animation: t29SlideRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.t29-trick-slot.sweep-bottom { animation: t29SweepBottom 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
+.t29-trick-slot.sweep-top { animation: t29SweepTop 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
+.t29-trick-slot.sweep-left { animation: t29SweepLeft 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
+.t29-trick-slot.sweep-right { animation: t29SweepRight 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
 
 .t29-trick-hint {
   color: rgba(253, 230, 138, 0.72);

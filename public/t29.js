@@ -24,6 +24,8 @@
   let lastSeatSigs = ['', '', '', ''];
   let lastTrickSig = '';
   let renderedTrickKeys = new Set();
+  let lastPendingWinnerSlot = '';
+  let sweepCleanupTimer = null;
   let lastHandCodes = '';
   let lastHandSig = '';
   let seenHandCodes = new Set();
@@ -38,6 +40,11 @@
     lastSeatSigs = ['', '', '', ''];
     lastTrickSig = '';
     renderedTrickKeys = new Set();
+    lastPendingWinnerSlot = '';
+    if (sweepCleanupTimer) {
+      clearTimeout(sweepCleanupTimer);
+      sweepCleanupTimer = null;
+    }
     lastHandCodes = '';
     lastHandSig = '';
     seenHandCodes = new Set();
@@ -281,7 +288,7 @@
     sendMsg({ type: 't29_declare_pair' });
   });
 
-  // Single delegated click listener on player's hand — zero re-binding, instant optimistic flight!
+  // Single delegated click listener on player's hand — 0ms optimistic card throw right onto the felt!
   $('t29-my-hand')?.addEventListener('click', (e) => {
     if (playActionLock) return;
     const cardEl = e.target.closest('.t29-card.t29-playable');
@@ -289,10 +296,32 @@
     const code = cardEl.dataset.code;
     if (!code) return;
     playActionLock = true;
+
+    // 1) Optimistically throw card straight onto the center felt at 0ms (zero server wait!)
+    const me = currentT29State?.players?.find((p) => p.id === t29MyId);
+    const cardObj = me?.hand?.find((c) => c.code === code);
+    const trickZone = $('t29-trick-zone');
+    if (cardObj && trickZone && t29MyId) {
+      const hint = trickZone.querySelector('.t29-trick-hint');
+      if (hint) hint.remove();
+      trickZone.querySelectorAll('.t29-trick-slot.sweeping').forEach((el) => el.remove());
+      const key = `${t29MyId}:${code}`;
+      if (!trickZone.querySelector(`.t29-trick-slot[data-tkey="${CSS.escape(key)}"]`)) {
+        const wrap = document.createElement('div');
+        wrap.className = 't29-trick-slot trick-bottom';
+        wrap.dataset.tkey = key;
+        wrap.innerHTML = renderCardFace(cardObj, 't29-trick-card');
+        trickZone.appendChild(wrap);
+        renderedTrickKeys.add(key);
+      }
+    }
+
+    // 2) Smoothly lift & collapse played card out of hand immediately
+    cardEl.classList.remove('t29-playable');
     cardEl.classList.add('t29-flying-out');
     playSfx('card');
     sendMsg({ type: 't29_play_card', cardCode: code });
-    setTimeout(() => { playActionLock = false; }, 1200);
+    setTimeout(() => { playActionLock = false; }, 1000);
   });
 
   function updateBidDisplay() {
@@ -504,26 +533,58 @@
       `;
     });
 
-    // Center 4-card trick area (incremental per-card diffing: ZERO flicker on previously played cards!)
+    // Center 4-card trick area (0ms optimistic throw + real-life sweep-to-winner animation!)
     const trickZone = $('t29-trick-zone');
     if (trickZone) {
       const displayCards = state.phase === 'PLAYING' ? (state.currentTrick || []) : [];
+      const slotNames = ['bottom', 'left', 'top', 'right'];
+      const slotClasses = ['trick-bottom', 'trick-left', 'trick-top', 'trick-right'];
+
+      if (state.trickPausePending && state.trickWinnerId) {
+        const winIdx = ordered.findIndex((p) => p && p.id === state.trickWinnerId);
+        lastPendingWinnerSlot = slotNames[winIdx >= 0 ? winIdx : 0];
+      }
+
       const trickSig = `${state.phase}|${state.trickNumber}|${state.trickPausePending ? state.trickWinnerId : ''}|${displayCards.map((e) => `${e.playerId}:${e.card.code}`).join(',')}`;
       if (trickSig !== lastTrickSig) {
         lastTrickSig = trickSig;
         if (displayCards.length === 0) {
+          const existingSlots = Array.from(trickZone.querySelectorAll('.t29-trick-slot:not(.sweeping)'));
           renderedTrickKeys.clear();
-          if (state.phase === 'PLAYING' && state.validActions?.isMyTurn) {
-            trickZone.innerHTML = '<div class="t29-trick-hint">Your lead — tap a card</div>';
+          if (existingSlots.length > 0 && lastPendingWinnerSlot && state.phase === 'PLAYING') {
+            // Smoothly sweep all 4 cards toward the trick winner's seat like real life!
+            const sweepDir = lastPendingWinnerSlot;
+            lastPendingWinnerSlot = '';
+            existingSlots.forEach((slot) => {
+              slot.classList.add('sweeping', `sweep-${sweepDir}`);
+            });
+            if (sweepCleanupTimer) clearTimeout(sweepCleanupTimer);
+            sweepCleanupTimer = setTimeout(() => {
+              sweepCleanupTimer = null;
+              trickZone.querySelectorAll('.t29-trick-slot.sweeping').forEach((el) => el.remove());
+              if (
+                trickZone.children.length === 0 &&
+                currentT29State?.phase === 'PLAYING' &&
+                currentT29State?.validActions?.isMyTurn &&
+                (currentT29State?.currentTrick?.length || 0) === 0
+              ) {
+                trickZone.innerHTML = '<div class="t29-trick-hint">Your lead — tap a card</div>';
+              }
+            }, 250);
           } else {
-            trickZone.innerHTML = '';
+            lastPendingWinnerSlot = '';
+            if (state.phase === 'PLAYING' && state.validActions?.isMyTurn) {
+              trickZone.innerHTML = '<div class="t29-trick-hint">Your lead — tap a card</div>';
+            } else {
+              trickZone.innerHTML = '';
+            }
           }
         } else {
-          // Remove hint if present
+          // Remove hint and any finished sweeping cards
           const hint = trickZone.querySelector('.t29-trick-hint');
           if (hint) hint.remove();
+          trickZone.querySelectorAll('.t29-trick-slot.sweeping').forEach((el) => el.remove());
 
-          const slotClasses = ['trick-bottom', 'trick-left', 'trick-top', 'trick-right'];
           const activeKeys = new Set();
 
           for (const entry of displayCards) {
