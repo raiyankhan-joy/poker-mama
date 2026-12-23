@@ -1,6 +1,15 @@
-# ♠️ ♥️ POOKER — Real-Life Online Texas Hold'em Poker ♦️ ♣️
+# ♠️ ♥️ POKER MAMA — Free Online Texas Hold'em Poker & 29 Card Game ♦️ ♣️
 
-A real-time, online multiplayer **Texas Hold'em Poker** game built with pure Node.js (zero external dependencies), RFC 6455 WebSockets, and a **Cryptographically Secure (CSPRNG) Shuffle Engine**.
+🎮 **Play Live Online Now:** 👉 **[https://pooker-online.onrender.com/](https://pooker-online.onrender.com/)**
+
+A fast, real-time online multiplayer **Texas Hold'em Poker** & **29 Card Game (Twenty-Nine)** platform with **Live Voice Chat**, **Smart AI Bots**, **Cryptographically Secure (CSPRNG) Shuffling**, and native apps for **Android**, **iOS**, **Windows**, and **macOS**.
+
+## Download Apps
+- **Web (All Devices):** https://pooker-online.onrender.com/
+- **Android APK:** [Download POKER-MAMA.apk](https://github.com/raiyankhan-joy/poker-mama/releases/latest/download/POKER-MAMA.apk)
+- **Windows EXE:** [Download POKER-MAMA-Windows-EXE.zip](https://github.com/raiyankhan-joy/poker-mama/releases/latest/download/POKER-MAMA-Windows-EXE.zip)
+- **macOS DMG:** [Download POKER-MAMA-Mac-DMG.zip](https://github.com/raiyankhan-joy/poker-mama/releases/latest/download/POKER-MAMA-Mac-DMG.zip)
+- **iOS (iPhone / iPad):** Open https://pooker-online.onrender.com/ in Safari → Share → **Add to Home Screen**
 
 ## Key Features
 - **Unpredictable Real-Life Shuffle (`server/cryptoDeck.js`)**:
