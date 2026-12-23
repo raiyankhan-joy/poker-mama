@@ -46,6 +46,8 @@
     lastTrumpRevealed = false;
     lastPhase = '';
     playActionLock = false;
+    bidActionLock = false;
+    trumpActionLock = false;
     const tz = $('t29-trick-zone');
     if (tz) tz.innerHTML = '';
     if (roundCountdownTimer) {
@@ -183,43 +185,98 @@
   });
   $('btn-t29-next-round')?.addEventListener('click', () => sendMsg({ type: 't29_next_round' }));
 
-  $('btn-t29-bid-minus')?.addEventListener('click', () => {
-    const min = currentT29State?.validActions?.minBid || 16;
-    selectedBidAmount = Math.max(min, selectedBidAmount - 1);
-    updateBidDisplay();
-  });
+  let bidActionLock = false;
+  let trumpActionLock = false;
+  let stepHoldTimer = null;
+  let stepHoldInterval = null;
+  let lastBidPresetsMin = -1;
 
-  $('btn-t29-bid-plus')?.addEventListener('click', () => {
-    selectedBidAmount = Math.min(28, selectedBidAmount + 1);
-    updateBidDisplay();
+  function stopStepHold() {
+    if (stepHoldTimer) { clearTimeout(stepHoldTimer); stepHoldTimer = null; }
+    if (stepHoldInterval) { clearInterval(stepHoldInterval); stepHoldInterval = null; }
+  }
+
+  function stepBid(delta) {
+    const min = currentT29State?.validActions?.minBid || 16;
+    const next = Math.min(28, Math.max(min, selectedBidAmount + delta));
+    if (next !== selectedBidAmount) {
+      selectedBidAmount = next;
+      updateBidDisplay();
+    }
+  }
+
+  function bindStepper(btn, delta) {
+    if (!btn) return;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      stepBid(delta);
+      stopStepHold();
+      stepHoldTimer = setTimeout(() => {
+        stepHoldInterval = setInterval(() => stepBid(delta), 85);
+      }, 280);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+      btn.addEventListener(ev, stopStepHold);
+    });
+  }
+
+  bindStepper($('btn-t29-bid-minus'), -1);
+  bindStepper($('btn-t29-bid-plus'), 1);
+
+  $('t29-bid-presets')?.addEventListener('click', (e) => {
+    const pill = e.target.closest('.t29-preset-pill');
+    if (!pill) return;
+    const val = Number(pill.dataset.val);
+    if (Number.isFinite(val)) {
+      selectedBidAmount = val;
+      updateBidDisplay();
+    }
   });
 
   $('btn-t29-bid-confirm')?.addEventListener('click', () => {
+    if (bidActionLock) return;
+    bidActionLock = true;
+    $('t29-bid-bar')?.classList.add('hidden');
     playSfx('chip');
     sendMsg({ type: 't29_bid', action: 'bid', amount: selectedBidAmount });
+    setTimeout(() => { bidActionLock = false; }, 900);
   });
 
   $('btn-t29-pass')?.addEventListener('click', () => {
+    if (bidActionLock) return;
+    bidActionLock = true;
+    $('t29-bid-bar')?.classList.add('hidden');
     playSfx('fold');
     sendMsg({ type: 't29_bid', action: 'pass' });
+    setTimeout(() => { bidActionLock = false; }, 900);
   });
 
   document.querySelectorAll('#t29-trump-picker .t29-suit-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (trumpActionLock) return;
       const suit = btn.dataset.suit;
       if (suit) {
+        trumpActionLock = true;
+        btn.classList.add('selected');
         playSfx('card');
         sendMsg({ type: 't29_set_trump', suit });
+        setTimeout(() => {
+          $('t29-trump-picker')?.classList.add('hidden');
+          btn.classList.remove('selected');
+        }, 120);
+        setTimeout(() => { trumpActionLock = false; }, 900);
       }
     });
   });
 
   $('btn-t29-reveal-trump')?.addEventListener('click', () => {
+    $('btn-t29-reveal-trump')?.classList.add('hidden');
     playSfx('win');
     sendMsg({ type: 't29_reveal_trump' });
   });
 
   $('btn-t29-declare-pair')?.addEventListener('click', () => {
+    $('btn-t29-declare-pair')?.classList.add('hidden');
     playSfx('win');
     sendMsg({ type: 't29_declare_pair' });
   });
@@ -239,8 +296,32 @@
   });
 
   function updateBidDisplay() {
+    const min = currentT29State?.validActions?.minBid || 16;
     const el = $('t29-bid-val');
     if (el) el.textContent = String(selectedBidAmount);
+    const btnNum = $('t29-bid-btn-num');
+    if (btnNum) btnNum.textContent = String(selectedBidAmount);
+    const minusBtn = $('btn-t29-bid-minus');
+    const plusBtn = $('btn-t29-bid-plus');
+    if (minusBtn) minusBtn.disabled = selectedBidAmount <= min;
+    if (plusBtn) plusBtn.disabled = selectedBidAmount >= 28;
+    document.querySelectorAll('#t29-bid-presets .t29-preset-pill').forEach((p) => {
+      p.classList.toggle('active', Number(p.dataset.val) === selectedBidAmount);
+    });
+  }
+
+  function renderBidPresets(minBid) {
+    const wrap = $('t29-bid-presets');
+    if (!wrap || lastBidPresetsMin === minBid) return;
+    lastBidPresetsMin = minBid;
+    const vals = [];
+    for (const step of [0, 1, 2, 4]) {
+      const v = minBid + step;
+      if (v <= 28 && !vals.includes(v)) vals.push(v);
+    }
+    wrap.innerHTML = vals
+      .map((v) => `<button type="button" class="t29-preset-pill" data-val="${v}">${v}</button>`)
+      .join('');
   }
 
   function getInitials(name) {
@@ -375,6 +456,8 @@
     lastTrumpRevealed = Boolean(state.trumpRevealed);
     lastPhase = state.phase;
     playActionLock = false;
+    bidActionLock = false;
+    trumpActionLock = false;
 
     ordered.forEach((p, slotIdx) => {
       const el = $(slotIds[slotIdx]);
@@ -585,20 +668,41 @@
       }
     }
 
-    // Bidding bar
+    // Bidding bar (with live presets & −/+ stepper state)
     const bidBar = $('t29-bid-bar');
     if (bidBar) {
-      bidBar.classList.toggle('hidden', !(v.canBid || v.canPass));
-      if (v.canBid) {
-        if (selectedBidAmount < v.minBid || selectedBidAmount > 28) {
-          selectedBidAmount = v.minBid;
+      const showBid = Boolean(v.canBid || v.canPass);
+      bidBar.classList.toggle('hidden', !showBid);
+      if (showBid && v.canBid) {
+        const minBid = v.minBid || 16;
+        if (selectedBidAmount < minBid || selectedBidAmount > 28) {
+          selectedBidAmount = minBid;
         }
+        renderBidPresets(minBid);
         updateBidDisplay();
       }
     }
 
-    // Trump picker
-    $('t29-trump-picker')?.classList.toggle('hidden', !v.canChooseTrump);
+    // Trump picker (shows live card counts per suit in your 4-card hand, just like real-life 29!)
+    const trumpPicker = $('t29-trump-picker');
+    if (trumpPicker) {
+      trumpPicker.classList.toggle('hidden', !v.canChooseTrump);
+      if (v.canChooseTrump) {
+        const myObj = state.players.find((p) => p.id === t29MyId);
+        const counts = { S: 0, H: 0, D: 0, C: 0 };
+        if (myObj && Array.isArray(myObj.hand)) {
+          myObj.hand.forEach((c) => {
+            if (counts[c.suit] !== undefined) counts[c.suit] += 1;
+          });
+        }
+        trumpPicker.querySelectorAll('[data-suit-count]').forEach((el) => {
+          const s = el.dataset.suitCount;
+          const n = counts[s] || 0;
+          el.textContent = n > 0 ? `${n} held` : '0';
+          el.closest('.t29-suit-btn')?.classList.toggle('has-cards', n > 0);
+        });
+      }
+    }
 
     // Reveal Trump & Royal Pair buttons
     $('btn-t29-reveal-trump')?.classList.toggle('hidden', !v.canRevealTrump);

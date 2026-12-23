@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>POKER MAMA — Online Texas Hold'em &amp; 29 Card Game</title>
-  <link rel="stylesheet" href="styles.css?v=78" />
+  <link rel="stylesheet" href="styles.css?v=79" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -568,22 +568,45 @@
       <div class="t29-dock-header">
         <div id="t29-turn-status" class="turn-status">Waiting...</div>
 
-        <!-- Bidding Bar -->
+        <!-- Bidding Bar (Real-life smooth Call Bid with −/+ Stepper & 1-Tap Presets) -->
         <div id="t29-bid-bar" class="t29-bid-bar hidden">
-          <button type="button" id="btn-t29-bid-minus" class="step-btn">−</button>
-          <span class="t29-bid-readout">Bid <strong id="t29-bid-val">16</strong></span>
-          <button type="button" id="btn-t29-bid-plus" class="step-btn">+</button>
-          <button type="button" id="btn-t29-bid-confirm" class="btn btn-gold t29-sm-btn">Call Bid</button>
-          <button type="button" id="btn-t29-pass" class="btn btn-outline t29-sm-btn">Pass</button>
+          <div class="t29-bid-stepper">
+            <button type="button" id="btn-t29-bid-minus" class="t29-step-btn" aria-label="Decrease bid">−</button>
+            <span class="t29-bid-readout"><small>CALL</small><strong id="t29-bid-val">16</strong></span>
+            <button type="button" id="btn-t29-bid-plus" class="t29-step-btn" aria-label="Increase bid">+</button>
+          </div>
+          <div id="t29-bid-presets" class="t29-bid-presets"></div>
+          <div class="t29-bid-actions">
+            <button type="button" id="btn-t29-bid-confirm" class="btn btn-gold t29-sm-btn">✓ Call <span id="t29-bid-btn-num">16</span></button>
+            <button type="button" id="btn-t29-pass" class="btn btn-outline t29-sm-btn">Pass</button>
+          </div>
         </div>
 
-        <!-- Secret Trump Suit Picker -->
+        <!-- Secret Trump Suit Picker (Real-life 4-Card Vector Suit Selector) -->
         <div id="t29-trump-picker" class="t29-trump-picker hidden">
-          <span>Choose Secret Trump:</span>
-          <button type="button" class="t29-suit-btn" data-suit="S">♠ Spades</button>
-          <button type="button" class="t29-suit-btn red" data-suit="H">♥ Hearts</button>
-          <button type="button" class="t29-suit-btn red" data-suit="D">♦ Diamonds</button>
-          <button type="button" class="t29-suit-btn" data-suit="C">♣ Clubs</button>
+          <span class="t29-trump-title">🔒 Set Secret Trump</span>
+          <div class="t29-suit-grid">
+            <button type="button" class="t29-suit-btn" data-suit="S">
+              <span class="t29-suit-ico"><svg viewBox="0 0 24 24" class="t29-svg-suit"><path fill="currentColor" d="M12 2C9.2 6.2 3.5 9.8 3.5 14.3c0 2.7 2.1 4.7 4.7 4.7 1.4 0 2.5-.6 3.1-1.5-.1 1.6-.7 3.1-2.2 4.5h5.8c-1.5-1.4-2.1-2.9-2.2-4.5.6.9 1.7 1.5 3.1 1.5 2.6 0 4.7-2 4.7-4.7C20.5 9.8 14.8 6.2 12 2z"/></svg></span>
+              <span class="t29-suit-lbl">Spades</span>
+              <span class="t29-suit-cnt" data-suit-count="S"></span>
+            </button>
+            <button type="button" class="t29-suit-btn red" data-suit="H">
+              <span class="t29-suit-ico"><svg viewBox="0 0 24 24" class="t29-svg-suit"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.9 0 3.63.98 4.5 2.48C12.87 3.98 14.6 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
+              <span class="t29-suit-lbl">Hearts</span>
+              <span class="t29-suit-cnt" data-suit-count="H"></span>
+            </button>
+            <button type="button" class="t29-suit-btn red" data-suit="D">
+              <span class="t29-suit-ico"><svg viewBox="0 0 24 24" class="t29-svg-suit"><path fill="currentColor" d="M12 2L20.5 12 12 22 3.5 12 12 2z"/></svg></span>
+              <span class="t29-suit-lbl">Diamonds</span>
+              <span class="t29-suit-cnt" data-suit-count="D"></span>
+            </button>
+            <button type="button" class="t29-suit-btn" data-suit="C">
+              <span class="t29-suit-ico"><svg viewBox="0 0 24 24" class="t29-svg-suit"><path fill="currentColor" d="M12 2.5a4.2 4.2 0 0 0-4.2 4.2c0 1.4.7 2.6 1.7 3.4a4.3 4.3 0 0 0-6 3.9 4.3 4.3 0 0 0 4.3 4.3c1.5 0 2.8-.7 3.5-1.8-.1 1.7-.7 3.3-2.2 4.5h5.8c-1.5-1.2-2.1-2.8-2.2-4.5.7 1.1 2 1.8 3.5 1.8a4.3 4.3 0 0 0 4.3-4.3 4.3 4.3 0 0 0-6-3.9c1-.8 1.7-2 1.7-3.4A4.2 4.2 0 0 0 12 2.5z"/></svg></span>
+              <span class="t29-suit-lbl">Clubs</span>
+              <span class="t29-suit-cnt" data-suit-count="C"></span>
+            </button>
+          </div>
         </div>
 
         <!-- Reveal Trump & Royal Pair Buttons -->
@@ -749,8 +772,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=78"></script>
-  <script defer src="app.js?v=78"></script>
-  <script defer src="t29.js?v=78"></script>
+  <script defer src="sound.js?v=79"></script>
+  <script defer src="app.js?v=79"></script>
+  <script defer src="t29.js?v=79"></script>
 </body>
 </html>
