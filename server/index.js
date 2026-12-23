@@ -122,7 +122,7 @@ function schedule29NextStep(room) {
   const game = room.game;
   if (!game) return;
 
-  // Real-life 1.05s pause after 4th card so every player sees all 4 cards & winning card cleanly without lag
+  // Crisp 680ms pause after 4th card so players clearly see all 4 cards & winning card with snappy pacing
   if (game.trickPausePending) {
     room.runoutTimer = setTimeout(() => {
       room.runoutTimer = null;
@@ -131,7 +131,7 @@ function schedule29NextStep(room) {
       room.game.finishTrickPause();
       broadcastRoomState(room);
       schedule29NextStep(room);
-    }, 1050);
+    }, 680);
     return;
   }
 
@@ -163,8 +163,8 @@ function schedule29NextStep(room) {
 
   const delay =
     game.phase === T29_PHASES.PLAYING
-      ? 460 + crypto.randomInt(0, 240)
-      : 400 + crypto.randomInt(0, 220);
+      ? 240 + crypto.randomInt(0, 120)
+      : 220 + crypto.randomInt(0, 100);
   room.botTimer = setTimeout(() => {
     room.botTimer = null;
     if (!rooms.has(game.roomId)) return;

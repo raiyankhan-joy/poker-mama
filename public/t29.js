@@ -249,21 +249,35 @@
     return String(name || 'P').slice(0, 2).toUpperCase();
   }
 
+  // Crisp high-DPI vector SVG suit pips (eliminates blurry/mismatched OS emoji hearts & spades!)
+  const SUIT_SVGS = {
+    S: '<svg viewBox="0 0 24 24" class="t29-svg-suit" aria-hidden="true"><path fill="currentColor" d="M12 2C9.2 6.2 3.5 9.8 3.5 14.3c0 2.7 2.1 4.7 4.7 4.7 1.4 0 2.5-.6 3.1-1.5-.1 1.6-.7 3.1-2.2 4.5h5.8c-1.5-1.4-2.1-2.9-2.2-4.5.6.9 1.7 1.5 3.1 1.5 2.6 0 4.7-2 4.7-4.7C20.5 9.8 14.8 6.2 12 2z"/></svg>',
+    H: '<svg viewBox="0 0 24 24" class="t29-svg-suit" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.9 0 3.63.98 4.5 2.48C12.87 3.98 14.6 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
+    D: '<svg viewBox="0 0 24 24" class="t29-svg-suit" aria-hidden="true"><path fill="currentColor" d="M12 2L20.5 12 12 22 3.5 12 12 2z"/></svg>',
+    C: '<svg viewBox="0 0 24 24" class="t29-svg-suit" aria-hidden="true"><path fill="currentColor" d="M12 2.5a4.2 4.2 0 0 0-4.2 4.2c0 1.4.7 2.6 1.7 3.4a4.3 4.3 0 0 0-6 3.9 4.3 4.3 0 0 0 4.3 4.3c1.5 0 2.8-.7 3.5-1.8-.1 1.7-.7 3.3-2.2 4.5h5.8c-1.5-1.2-2.1-2.8-2.2-4.5.7 1.1 2 1.8 3.5 1.8a4.3 4.3 0 0 0 4.3-4.3 4.3 4.3 0 0 0-6-3.9c1-.8 1.7-2 1.7-3.4A4.2 4.2 0 0 0 12 2.5z"/></svg>'
+  };
+
+  function getSuitSvg(suit) {
+    return SUIT_SVGS[suit] || '';
+  }
+
   function renderCardFace(card, extraClass = '', styleAttr = '') {
     const isRed = card.suit === 'H' || card.suit === 'D';
+    const isCourt = card.label === 'J' || card.label === 'Q' || card.label === 'K' || card.label === 'A' || card.label === '9';
     const ptTier = card.points >= 3 ? 'pt-3' : card.points === 2 ? 'pt-2' : 'pt-1';
     const ptBadge = card.points > 0
       ? `<span class="t29-pt-badge ${ptTier}">+${card.points}</span>`
       : '';
+    const suitSvg = getSuitSvg(card.suit);
     const styleStr = styleAttr ? ` style="${styleAttr}"` : '';
     return `
-      <div class="t29-card ${isRed ? 'red' : 'black'} ${extraClass}" data-code="${escapeHtml(card.code)}" data-suit="${escapeHtml(card.suit)}"${styleStr}>
+      <div class="t29-card ${isRed ? 'red' : 'black'} ${isCourt ? 't29-court' : ''} ${extraClass}" data-code="${escapeHtml(card.code)}" data-suit="${escapeHtml(card.suit)}"${styleStr}>
         <div class="t29-corner">
           <span class="t29-rank">${escapeHtml(card.label)}</span>
-          <span class="t29-suit">${escapeHtml(card.symbol)}</span>
+          <span class="t29-suit">${suitSvg}</span>
         </div>
         <div class="t29-center">
-          <span class="t29-pip">${escapeHtml(card.symbol)}</span>
+          <span class="t29-pip">${suitSvg}</span>
         </div>
         ${ptBadge}
       </div>
@@ -319,7 +333,7 @@
     if (hudTrump) {
       if (state.trumpSuit) {
         const isRed = state.trumpSuit === 'H' || state.trumpSuit === 'D';
-        hudTrump.innerHTML = `<span style="color:${isRed ? '#f87171' : '#fde68a'}">${escapeHtml(state.trumpSymbol)}</span>${state.trumpRevealed ? '' : ' 🔒'}`;
+        hudTrump.innerHTML = `<span class="t29-hud-suit" style="color:${isRed ? '#f87171' : '#fde68a'}">${getSuitSvg(state.trumpSuit)}</span>${state.trumpRevealed ? '' : ' 🔒'}`;
       } else {
         hudTrump.textContent = state.phase === 'PLAYING' ? '🔒' : '—';
       }

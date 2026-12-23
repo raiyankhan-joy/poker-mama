@@ -174,7 +174,7 @@ class TwentyNineGame {
     this.roundPoints = { A: 0, B: 0 };
     this.lastRoundSummary = null;
     this.roundEndRevealEndsAt = null;
-    this.roundEndRevealDurationMs = 10000;
+    this.roundEndRevealDurationMs = 5000;
     this.matchWinnerTeam = null;
 
     this.actionLog = [];
