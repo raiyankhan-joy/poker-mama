@@ -4778,24 +4778,23 @@ button:active:not(:disabled),
 .t29-pos-left { left: 0%; top: 50%; transform: translate(-46%, -50%); }
 .t29-pos-right { right: 0%; top: 50%; transform: translate(46%, -50%); }
 
-/* Realistic Crimson-and-Gold Fanned Card Backs */
+/* Clean Poker-style Navy & Gold Card Backs */
 .t29-fan-backs {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-bottom: -10px;
-  padding: 0 8px;
+  margin-bottom: -8px;
+  padding: 0 6px;
 }
 
 .t29-mini-back {
-  width: 24px;
-  height: 35px;
+  width: 22px;
+  height: 32px;
   border-radius: 4px;
-  margin-left: -11px;
-  background: linear-gradient(155deg, #9b1c26 0%, #6d1018 100%);
-  border: 1.5px solid #f5e6c4;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48), inset 0 0 0 2px rgba(229, 184, 75, 0.35);
-  transform-origin: bottom center;
+  margin-left: -8px;
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.42);
 }
 
 .t29-mini-back:first-child {
@@ -5097,8 +5096,8 @@ button:active:not(:disabled),
   transform: translateY(-2px);
 }
 
-/* ================= BESPOKE LUXURY 29 PLAYING CARDS (v76) ================= */
-/* Completely independent from Poker .playing-card so mobile Poker rules never break 29 cards */
+/* ================= POKER-SMOOTH CRISP 29 PLAYING CARDS (v77) ================= */
+/* Matches Poker's razor-sharp white card stock, clean layout, and 60 FPS zero-lag feel */
 .t29-my-hand {
   display: flex;
   align-items: flex-end;
@@ -5108,57 +5107,49 @@ button:active:not(:disabled),
   overflow: visible;
   width: 100%;
   max-width: 100%;
-  padding: 14px 12px 6px;
-  min-height: 108px;
+  padding: 12px 12px 4px;
+  min-height: 106px;
+  contain: layout style;
 }
 
 @keyframes t29CardDeal {
   from {
     opacity: 0;
-    transform: translateY(22px) scale(0.86) rotate(var(--fan-rot, 0deg));
+    transform: scale(0.86) translateY(-8px);
   }
   to {
     opacity: 1;
-    transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-y, 0px)) scale(1);
+    transform: scale(1) translateY(0);
   }
 }
 
 .t29-card {
-  width: 68px;
-  height: 98px;
+  width: 66px;
+  height: 94px;
   flex-shrink: 0;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 5px 6px;
-  border-radius: 10px;
-  background: linear-gradient(155deg, #fffefb 0%, #f8f2e4 62%, #eee3cb 100%);
-  border: 1.5px solid #d9cbb0;
-  box-shadow:
-    0 7px 16px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
-    inset 0 -2px 6px rgba(138, 108, 62, 0.12);
-  color: #141821;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42);
+  color: #111827;
   font-weight: 800;
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease, box-shadow 0.16s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
 }
 
 .t29-card.red {
-  color: #c81e2b;
+  color: #dc2626;
 }
 
 .t29-card.black {
-  color: #141821;
-}
-
-/* Subtle gold inner trim on point cards (J, 9, A, 10) for instant scanability */
-.t29-card.t29-high {
-  background: linear-gradient(155deg, #fffef9 0%, #fcf4df 68%, #f3e4be 100%);
-  border-color: #d6b877;
+  color: #111827;
 }
 
 /* Subtle top gold accent on cards matching known Trump suit */
@@ -5166,72 +5157,61 @@ button:active:not(:disabled),
   content: '';
   position: absolute;
   top: 0;
-  left: 14%;
-  right: 14%;
+  left: 16%;
+  right: 16%;
   height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: linear-gradient(90deg, #eab308, #fde047, #eab308);
+  border-radius: 0 0 3px 3px;
+  background: #f5c542;
   pointer-events: none;
 }
 
 .t29-card.t29-deal-in {
-  animation: t29CardDeal 0.24s cubic-bezier(0.22, 1, 0.36, 1) var(--deal-delay, 0ms) both;
+  animation: t29CardDeal 0.22s cubic-bezier(0.22, 1, 0.36, 1) var(--deal-delay, 0ms) both;
 }
 
 .t29-card.t29-flying-out {
-  transform: translateY(-38px) scale(0.9) !important;
-  opacity: 0.25 !important;
+  transform: translateY(-28px) scale(0.92) !important;
+  opacity: 0.2 !important;
   pointer-events: none;
 }
 
-/* Hand fan spacing adapts cleanly by card count (1-4 spacious, 5-6 snug, 7-8 compact) */
+/* Clean straight Poker-style hand row (zero rotation blur, crisp on all screens!) */
 .t29-my-hand .t29-card {
-  margin-left: -6px;
-  transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-y, 0px));
-  transform-origin: bottom center;
-  will-change: transform;
-}
-
-.t29-my-hand[data-count="1"] .t29-card,
-.t29-my-hand[data-count="2"] .t29-card,
-.t29-my-hand[data-count="3"] .t29-card,
-.t29-my-hand[data-count="4"] .t29-card {
   margin-left: 6px;
 }
 
 .t29-my-hand[data-count="7"] .t29-card,
 .t29-my-hand[data-count="8"] .t29-card {
-  margin-left: -10px;
+  margin-left: 4px;
 }
 
 .t29-my-hand .t29-card:first-child {
   margin-left: 0 !important;
 }
 
-/* Card inner typography (crisp, balanced, zero collision) */
+/* Poker-matched crisp typography */
 .t29-corner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 0.95;
+  line-height: 1;
   width: fit-content;
   z-index: 2;
 }
 
 .t29-corner .t29-rank {
-  font-size: 1.02rem;
-  font-weight: 900;
-  letter-spacing: -0.04em;
+  font-size: 1rem;
+  font-weight: 800;
 }
 
 .t29-corner .t29-suit {
-  font-size: 0.82rem;
-  margin-top: 1px;
+  font-size: 0.85rem;
 }
 
 .t29-center {
-  position: absolute;
-  inset: 0;
+  position: static;
+  align-self: center;
+  margin: auto 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5239,35 +5219,12 @@ button:active:not(:disabled),
 }
 
 .t29-pip {
-  font-size: 2rem;
+  font-size: 1.75rem;
   line-height: 1;
-  opacity: 0.9;
-  transform: translateY(2px);
+  opacity: 0.92;
 }
 
-.t29-corner-br {
-  position: absolute;
-  bottom: 4px;
-  right: 5px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 0.92;
-  transform: rotate(180deg);
-  opacity: 0.72;
-  pointer-events: none;
-}
-
-.t29-corner-br .t29-rank {
-  font-size: 0.74rem;
-  font-weight: 800;
-}
-
-.t29-corner-br .t29-suit {
-  font-size: 0.62rem;
-}
-
-/* Point Badges (+3 Jack, +2 Nine, +1 Ace/Ten) */
+/* Clean Point Badges (+3 Jack, +2 Nine, +1 Ace/Ten) */
 .t29-pt-badge {
   position: absolute;
   top: 4px;
@@ -5276,42 +5233,38 @@ button:active:not(:disabled),
   font-weight: 900;
   line-height: 1.15;
   padding: 1px 4px;
-  border-radius: 5px;
-  letter-spacing: -0.02em;
+  border-radius: 4px;
   z-index: 3;
 }
 
 .t29-pt-badge.pt-3 {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #fffdf7;
-  box-shadow: 0 1px 4px rgba(180, 83, 9, 0.4);
+  background: #f59e0b;
+  color: #ffffff;
 }
 
 .t29-pt-badge.pt-2 {
-  background: rgba(217, 119, 6, 0.18);
-  color: #92400e;
-  border: 1px solid rgba(217, 119, 6, 0.45);
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.45);
 }
 
 .t29-pt-badge.pt-1 {
   background: rgba(16, 185, 129, 0.16);
-  color: #065f46;
+  color: #047857;
   border: 1px solid rgba(16, 185, 129, 0.4);
 }
 
-/* Center Trick Cards (cleanly proportioned on felt) */
+/* Center Trick Cards (cleanly proportioned on felt, matching Poker board cards) */
 .t29-card.t29-trick-card {
-  width: 56px;
-  height: 80px;
+  width: 54px;
+  height: 76px;
   padding: 4px 5px;
-  border-radius: 8px;
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  border-radius: 7px;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
 }
 
 .t29-card.t29-trick-card .t29-corner .t29-rank {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 }
 
 .t29-card.t29-trick-card .t29-corner .t29-suit {
@@ -5319,50 +5272,60 @@ button:active:not(:disabled),
 }
 
 .t29-card.t29-trick-card .t29-pip {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
 }
 
-.t29-card.t29-trick-card .t29-corner-br {
-  display: none;
-}
-
-/* Playable / Dimmed / Winning states */
+/* Playable / Dimmed / Winning states (GPU-only transform + opacity, zero filter lag!) */
 .t29-card.t29-playable {
   cursor: pointer;
-  border-color: #eab308;
-  transform: rotate(var(--fan-rot, 0deg)) translateY(calc(var(--fan-y, 0px) - 5px));
-  box-shadow:
-    0 0 0 2px rgba(244, 201, 93, 0.52),
-    0 10px 22px rgba(0, 0, 0, 0.56);
+  border-color: #f5c542;
+  transform: translateY(-6px);
+  box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.6), 0 8px 18px rgba(0, 0, 0, 0.48);
 }
 
 @media (hover: hover) {
   .t29-card.t29-playable:hover {
-    transform: rotate(0deg) translateY(-16px) scale(1.07);
+    transform: translateY(-14px);
     z-index: 25;
-    box-shadow:
-      0 0 0 2.5px #f4c95d,
-      0 18px 30px rgba(0, 0, 0, 0.68);
+    box-shadow: 0 0 0 2px #f5c542, 0 12px 24px rgba(0, 0, 0, 0.56);
   }
 }
 
 .t29-card.t29-playable:active {
-  transform: rotate(0deg) translateY(-14px) scale(1.04);
+  transform: translateY(-10px) scale(0.97);
   z-index: 25;
 }
 
 .t29-card.t29-dim {
-  opacity: 0.44;
-  filter: saturate(0.5);
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
 .t29-card.winning-card {
-  border-color: #f4c95d !important;
-  box-shadow:
-    0 0 0 3px rgba(244, 201, 93, 0.9),
-    0 0 24px rgba(244, 201, 93, 0.7) !important;
-  transform: scale(1.08);
+  border-color: #f5c542 !important;
+  box-shadow: 0 0 0 3px #f5c542, 0 0 20px rgba(245, 197, 66, 0.7) !important;
+  transform: translateY(-5px);
+}
+
+/* Mobile 60 FPS GPU optimization for 29 cards (matches Poker mobile rule!) */
+@media (max-width: 960px), (hover: none), (pointer: coarse) {
+  .t29-card {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.36);
+  }
+
+  .t29-card.t29-playable {
+    box-shadow: 0 0 0 2px #f5c542, 0 4px 10px rgba(0, 0, 0, 0.4);
+  }
+
+  .t29-seat-card {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    transition: none;
+  }
+
+  .t29-seat-card.active-turn {
+    transform: none;
+    box-shadow: 0 0 0 2px #f5c542;
+  }
 }
 
 @media (max-width: 768px) {

@@ -24,6 +24,7 @@
   let lastSeatSigs = ['', '', '', ''];
   let lastTrickSig = '';
   let renderedTrickKeys = new Set();
+  let lastHandCodes = '';
   let lastHandSig = '';
   let seenHandCodes = new Set();
   let lastRoundNumber = -1;
@@ -37,6 +38,7 @@
     lastSeatSigs = ['', '', '', ''];
     lastTrickSig = '';
     renderedTrickKeys = new Set();
+    lastHandCodes = '';
     lastHandSig = '';
     seenHandCodes = new Set();
     lastRoundNumber = -1;
@@ -249,24 +251,19 @@
 
   function renderCardFace(card, extraClass = '', styleAttr = '') {
     const isRed = card.suit === 'H' || card.suit === 'D';
-    const isHigh = card.points > 0;
     const ptTier = card.points >= 3 ? 'pt-3' : card.points === 2 ? 'pt-2' : 'pt-1';
     const ptBadge = card.points > 0
       ? `<span class="t29-pt-badge ${ptTier}">+${card.points}</span>`
       : '';
     const styleStr = styleAttr ? ` style="${styleAttr}"` : '';
     return `
-      <div class="t29-card ${isRed ? 'red' : 'black'} ${isHigh ? 't29-high' : ''} ${extraClass}" data-code="${escapeHtml(card.code)}"${styleStr}>
+      <div class="t29-card ${isRed ? 'red' : 'black'} ${extraClass}" data-code="${escapeHtml(card.code)}" data-suit="${escapeHtml(card.suit)}"${styleStr}>
         <div class="t29-corner">
           <span class="t29-rank">${escapeHtml(card.label)}</span>
           <span class="t29-suit">${escapeHtml(card.symbol)}</span>
         </div>
         <div class="t29-center">
           <span class="t29-pip">${escapeHtml(card.symbol)}</span>
-        </div>
-        <div class="t29-corner-br">
-          <span class="t29-rank">${escapeHtml(card.label)}</span>
-          <span class="t29-suit">${escapeHtml(card.symbol)}</span>
         </div>
         ${ptBadge}
       </div>
@@ -348,6 +345,7 @@
       seenHandCodes = new Set();
       renderedTrickKeys = new Set();
       lastTrickSig = '';
+      lastHandCodes = '';
       lastHandSig = '';
     }
     if (state.phase === 'LOBBY' || state.phase === 'ROUND_END' || state.phase === 'MATCH_OVER') {
@@ -380,16 +378,13 @@
       const isMe = p.id === t29MyId;
       const roleTag = isMe ? 'You' : slotIdx === 2 ? 'Partner' : posLabels[slotIdx];
       const initials = getInitials(p.name);
-      // Show realistic fanned crimson-gold card backs for other players
-      const backCount = !isMe ? Math.min(5, p.cardCount || 0) : 0;
+      // Clean Poker-style navy-and-gold card backs for other players (zero rotation blur!)
+      const backCount = !isMe ? Math.min(4, p.cardCount || 0) : 0;
       let backsHtml = '';
       if (backCount > 0) {
-        const mid = (backCount - 1) / 2;
         const items = [];
         for (let b = 0; b < backCount; b++) {
-          const rot = ((b - mid) * 7).toFixed(1);
-          const lift = (Math.abs(b - mid) * 2).toFixed(1);
-          items.push(`<div class="t29-mini-back" style="transform:rotate(${rot}deg) translateY(${lift}px)"></div>`);
+          items.push('<div class="t29-mini-back"></div>');
         }
         backsHtml = `<div class="t29-fan-backs">${items.join('')}</div>`;
       }
@@ -595,26 +590,41 @@
     $('btn-t29-reveal-trump')?.classList.toggle('hidden', !v.canRevealTrump);
     $('btn-t29-declare-pair')?.classList.toggle('hidden', !v.canDeclarePair);
 
-    // Render viewer's hand (signature-cached + smooth deal-in for new cards on every round!)
+    // Render viewer's hand (Poker-grade in-place DOM updates: ZERO rebuild when turn changes!)
     const myHandEl = $('t29-my-hand');
     const me = state.players.find((p) => p.id === t29MyId);
     if (myHandEl) {
       const legalArr = v.legalCards || [];
       const canPlayNow = state.phase === 'PLAYING' && v.isMyTurn;
       const knownTrumpSuit = state.trumpSuit || '';
-      const handCodes = me && Array.isArray(me.hand) ? me.hand.map((c) => c.code).join(',') : '';
+      const handList = me && Array.isArray(me.hand) ? me.hand : [];
+      const handCodes = handList.map((c) => c.code).join(',');
       const handSig = `${curRound}|${handCodes}|${knownTrumpSuit}|${canPlayNow ? legalArr.join(',') : 'wait'}`;
       if (handSig !== lastHandSig) {
         lastHandSig = handSig;
-        if (me && Array.isArray(me.hand) && me.hand.length > 0) {
-          const legalSet = new Set(legalArr);
-          const total = me.hand.length;
-          const mid = (total - 1) / 2;
-          const isCompactFan = total >= 7;
-          myHandEl.dataset.count = String(total);
+        const legalSet = new Set(legalArr);
+        if (handList.length === 0) {
+          lastHandCodes = '';
+          myHandEl.dataset.count = '0';
+          myHandEl.innerHTML = '';
+        } else if (handCodes === lastHandCodes && myHandEl.children.length === handList.length) {
+          // Same cards in hand: ONLY update classes in-place — 0 DOM rebuild, 0 flicker!
+          for (let i = 0; i < myHandEl.children.length; i++) {
+            const cardEl = myHandEl.children[i];
+            const code = cardEl.dataset.code;
+            const suit = cardEl.dataset.suit;
+            const isLegal = canPlayNow && legalSet.has(code);
+            cardEl.classList.remove('t29-flying-out', 't29-deal-in');
+            cardEl.classList.toggle('t29-playable', isLegal);
+            cardEl.classList.toggle('t29-dim', canPlayNow && !isLegal);
+            cardEl.classList.toggle('t29-trump-card', Boolean(knownTrumpSuit && suit === knownTrumpSuit));
+          }
+        } else {
+          lastHandCodes = handCodes;
+          myHandEl.dataset.count = String(handList.length);
           let newCardSeq = 0;
-          myHandEl.innerHTML = me.hand
-            .map((c, idx) => {
+          myHandEl.innerHTML = handList
+            .map((c) => {
               const isLegal = canPlayNow && legalSet.has(c.code);
               const isTrump = Boolean(knownTrumpSuit && c.suit === knownTrumpSuit);
               const isNew = !seenHandCodes.has(c.code);
@@ -622,17 +632,11 @@
               if (canPlayNow) classes.push(isLegal ? 't29-playable' : 't29-dim');
               if (isTrump) classes.push('t29-trump-card');
               if (isNew) classes.push('t29-deal-in');
-              const rotStep = isCompactFan ? 1.8 : total >= 5 ? 2.4 : 3.0;
-              const rot = ((idx - mid) * rotStep).toFixed(1);
-              const lift = (Math.pow(idx - mid, 2) * (isCompactFan ? 0.55 : 0.85)).toFixed(1);
-              const dealDelay = isNew ? `;--deal-delay:${(newCardSeq++ * 36)}ms` : '';
-              return renderCardFace(c, classes.join(' '), `--fan-rot:${rot}deg;--fan-y:${lift}px${dealDelay}`);
+              const dealDelay = isNew ? `--deal-delay:${(newCardSeq++ * 28)}ms` : '';
+              return renderCardFace(c, classes.join(' '), dealDelay);
             })
             .join('');
-          me.hand.forEach((c) => seenHandCodes.add(c.code));
-        } else {
-          myHandEl.dataset.count = '0';
-          myHandEl.innerHTML = '';
+          handList.forEach((c) => seenHandCodes.add(c.code));
         }
       }
     }
