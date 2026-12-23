@@ -53,7 +53,7 @@
     }
   }
   </script>
-  <link rel="stylesheet" href="styles.css?v=82" />
+  <link rel="stylesheet" href="styles.css?v=85" />
 </head>
 <body>
   <!-- Toast Notification -->
@@ -322,44 +322,6 @@
             </div>
           </div>
 
-          <!-- Waiting Room Overlay (Shown in LOBBY phase) -->
-          <div id="waiting-overlay" class="table-overlay hidden">
-            <div class="overlay-box">
-              <h3>Waiting for Players...</h3>
-              <p>
-                Share Room Code <strong id="overlay-room-code" class="highlight-code">------</strong>
-                <button type="button" id="btn-copy-invite" class="q-btn" style="margin-left:6px; padding:3px 10px;">🔗 Copy Invite Link</button>
-              </p>
-              <div class="overlay-stats">
-                <span>Players: <strong id="overlay-player-count">1/4</strong></span>
-                <span>Starting Coins: <strong id="overlay-starting-coins">100</strong> 🪙</span>
-                <span>Board Fee: <strong>1</strong> 🪙/round</span>
-              </div>
-              <div id="host-coins-editor" class="wait-coins-editor hidden">
-                <div class="wait-settings-row">
-                  <span class="wait-coins-label">🪙 Change Coins:</span>
-                  <div class="wait-coins-presets" id="wait-coins-presets">
-                    <button type="button" class="wait-coin-btn" data-coins="50">50</button>
-                    <button type="button" class="wait-coin-btn active" data-coins="100">100</button>
-                    <button type="button" class="wait-coin-btn" data-coins="250">250</button>
-                    <button type="button" class="wait-coin-btn" data-coins="500">500</button>
-                    <button type="button" class="wait-coin-btn" data-coins="1000">1000</button>
-                  </div>
-                  <div class="wait-coins-custom">
-                    <input id="wait-custom-coins" type="number" min="10" max="100000" step="10" value="100" placeholder="Custom" />
-                    <button type="button" id="btn-wait-set-coins" class="wait-coin-set-btn">Set</button>
-                  </div>
-                </div>
-              </div>
-              <div id="host-lobby-controls" class="overlay-actions hidden">
-                <button id="btn-add-bot" class="btn btn-sapphire">+ Add AI Bot</button>
-                <button id="btn-remove-bot" class="btn btn-outline">- Remove Bot</button>
-                <button id="btn-start-game" class="btn btn-gold">▶ Start Poker Game</button>
-              </div>
-              <p id="non-host-wait-msg" class="wait-msg hidden">Waiting for the table host to start the game...</p>
-            </div>
-          </div>
-
           <!-- Showdown / Winner Overlay -->
           <div id="showdown-banner" class="showdown-banner hidden">
             <div class="showdown-content">
@@ -372,25 +334,63 @@
               </div>
             </div>
           </div>
-
-          <!-- Game Over Champion & Final Settlement Overlay -->
-          <div id="gameover-overlay" class="table-overlay hidden">
-            <div class="overlay-box champion-box settlement-box">
-              <div class="trophy-icon">🏆</div>
-              <h3 id="champion-name">Final Settlement!</h3>
-              <p id="champion-coins">All loans &amp; coins calculated</p>
-              <div id="final-settlement-wrap" class="final-settlement-wrap"></div>
-              <div class="overlay-actions">
-                <button id="btn-gameover-rebuy" class="btn btn-emerald hidden">🪙 Rebuy &amp; Continue</button>
-                <button id="btn-restart-game" class="btn btn-gold hidden">🔄 Play Again</button>
-                <button id="btn-gameover-leave" class="btn btn-outline">Back to Lobby</button>
-              </div>
-            </div>
-          </div>
         </div>
 
         <!-- Dynamic Seats Container (positioned around the oval table) -->
         <div id="seats-layer" class="seats-layer"></div>
+      </div>
+
+      <!-- Waiting Room Overlay (Outside oval felt so NEVER clipped on mobile landscape/portrait!) -->
+      <div id="waiting-overlay" class="table-overlay hidden">
+        <div class="overlay-box">
+          <h3>Waiting for Players...</h3>
+          <p class="overlay-code-row">
+            Room Code <strong id="overlay-room-code" class="highlight-code">------</strong>
+            <button type="button" id="btn-copy-invite" class="q-btn overlay-copy-btn">🔗 Copy Invite Link</button>
+          </p>
+          <div class="overlay-stats">
+            <span>Players: <strong id="overlay-player-count">1/4</strong></span>
+            <span>Starting Coins: <strong id="overlay-starting-coins">100</strong> 🪙</span>
+            <span>Board Fee: <strong>1</strong> 🪙/round</span>
+          </div>
+          <div id="host-coins-editor" class="wait-coins-editor hidden">
+            <div class="wait-settings-row">
+              <span class="wait-coins-label">🪙 Change Coins:</span>
+              <div class="wait-coins-presets" id="wait-coins-presets">
+                <button type="button" class="wait-coin-btn" data-coins="50">50</button>
+                <button type="button" class="wait-coin-btn active" data-coins="100">100</button>
+                <button type="button" class="wait-coin-btn" data-coins="250">250</button>
+                <button type="button" class="wait-coin-btn" data-coins="500">500</button>
+                <button type="button" class="wait-coin-btn" data-coins="1000">1000</button>
+              </div>
+              <div class="wait-coins-custom">
+                <input id="wait-custom-coins" type="number" min="10" max="100000" step="10" value="100" placeholder="Custom" />
+                <button type="button" id="btn-wait-set-coins" class="wait-coin-set-btn">Set</button>
+              </div>
+            </div>
+          </div>
+          <div id="host-lobby-controls" class="overlay-actions hidden">
+            <button id="btn-add-bot" class="btn btn-sapphire">+ Add AI Bot</button>
+            <button id="btn-remove-bot" class="btn btn-outline">- Remove Bot</button>
+            <button id="btn-start-game" class="btn btn-gold">▶ Start Poker Game</button>
+          </div>
+          <p id="non-host-wait-msg" class="wait-msg hidden">Waiting for the table host to start the game...</p>
+        </div>
+      </div>
+
+      <!-- Game Over Champion & Final Settlement Overlay -->
+      <div id="gameover-overlay" class="table-overlay hidden">
+        <div class="overlay-box champion-box settlement-box">
+          <div class="trophy-icon">🏆</div>
+          <h3 id="champion-name">Final Settlement!</h3>
+          <p id="champion-coins">All loans &amp; coins calculated</p>
+          <div id="final-settlement-wrap" class="final-settlement-wrap"></div>
+          <div class="overlay-actions">
+            <button id="btn-gameover-rebuy" class="btn btn-emerald hidden">🪙 Rebuy &amp; Continue</button>
+            <button id="btn-restart-game" class="btn btn-gold hidden">🔄 Play Again</button>
+            <button id="btn-gameover-leave" class="btn btn-outline">Back to Lobby</button>
+          </div>
+        </div>
       </div>
 
       <!-- Floating Mobile-Friendly Thumb Hold-to-Talk Button (shown when in Voice Chat) -->
@@ -559,43 +559,6 @@
             <div id="t29-last-trick-bar" class="t29-last-trick-bar hidden"></div>
             <div id="t29-trick-zone" class="t29-trick-zone"></div>
           </div>
-
-          <!-- 29 Waiting Room Overlay -->
-          <div id="t29-waiting-overlay" class="table-overlay hidden">
-            <div class="overlay-box t29-wait-box">
-              <h3>29 Waiting Room</h3>
-              <p>
-                Room Code <strong id="t29-wait-code" class="highlight-code">------</strong>
-                <button type="button" id="btn-t29-copy-code" class="t29-copy-btn">Copy Link</button>
-              </p>
-              <div class="overlay-stats">
-                <span>Players: <strong id="t29-wait-count">1/4</strong></span>
-                <span>Host pairs Team A vs Team B</span>
-              </div>
-
-              <!-- Live Team A vs Team B Pair Picker (Host can swap any player!) -->
-              <div id="t29-team-picker" class="t29-team-picker"></div>
-
-              <div id="t29-host-controls" class="overlay-actions">
-                <button id="btn-t29-add-bot" class="btn btn-sapphire">+ Add Bot</button>
-                <button id="btn-t29-remove-bot" class="btn btn-outline">- Bot</button>
-                <button id="btn-t29-random-pairs" class="btn btn-outline">Shuffle Teams</button>
-                <button id="btn-t29-start" class="btn btn-gold">▶ Start 29 Match</button>
-              </div>
-              <p id="t29-nonhost-msg" class="wait-msg hidden">Waiting for the host to pair teams &amp; start the 29 match...</p>
-            </div>
-          </div>
-
-          <!-- 29 Round End / Match Over Overlay -->
-          <div id="t29-round-overlay" class="table-overlay hidden">
-            <div class="overlay-box">
-              <h3 id="t29-round-title">Round Complete</h3>
-              <div id="t29-round-detail" class="t29-round-detail"></div>
-              <div class="overlay-actions">
-                <button id="btn-t29-next-round" class="btn btn-gold">Next Round →</button>
-              </div>
-            </div>
-          </div>
         </div>
 
         <!-- 4 Seats positioned cleanly around the mahogany oval rail -->
@@ -603,6 +566,43 @@
         <div id="t29-seat-left" class="t29-seat t29-pos-left"></div>
         <div id="t29-seat-right" class="t29-seat t29-pos-right"></div>
         <div id="t29-seat-bottom" class="t29-seat t29-pos-bottom"></div>
+      </div>
+
+      <!-- 29 Waiting Room Overlay (Outside oval felt so NEVER clipped on mobile!) -->
+      <div id="t29-waiting-overlay" class="table-overlay hidden">
+        <div class="overlay-box t29-wait-box">
+          <h3>29 Waiting Room</h3>
+          <p class="overlay-code-row">
+            Room Code <strong id="t29-wait-code" class="highlight-code">------</strong>
+            <button type="button" id="btn-t29-copy-code" class="t29-copy-btn">🔗 Copy Link</button>
+          </p>
+          <div class="overlay-stats">
+            <span>Players: <strong id="t29-wait-count">1/4</strong></span>
+            <span>Host pairs Team A vs Team B</span>
+          </div>
+
+          <!-- Live Team A vs Team B Pair Picker (Host can swap any player!) -->
+          <div id="t29-team-picker" class="t29-team-picker"></div>
+
+          <div id="t29-host-controls" class="overlay-actions">
+            <button id="btn-t29-add-bot" class="btn btn-sapphire">+ Add Bot</button>
+            <button id="btn-t29-remove-bot" class="btn btn-outline">- Bot</button>
+            <button id="btn-t29-random-pairs" class="btn btn-outline">Shuffle Teams</button>
+            <button id="btn-t29-start" class="btn btn-gold">▶ Start 29 Match</button>
+          </div>
+          <p id="t29-nonhost-msg" class="wait-msg hidden">Waiting for the host to pair teams &amp; start the 29 match...</p>
+        </div>
+      </div>
+
+      <!-- 29 Round End / Match Over Overlay -->
+      <div id="t29-round-overlay" class="table-overlay hidden">
+        <div class="overlay-box">
+          <h3 id="t29-round-title">Round Complete</h3>
+          <div id="t29-round-detail" class="t29-round-detail"></div>
+          <div class="overlay-actions">
+            <button id="btn-t29-next-round" class="btn btn-gold">Next Round →</button>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -814,8 +814,8 @@
     </div>
   </div>
 
-  <script defer src="sound.js?v=82"></script>
-  <script defer src="app.js?v=82"></script>
-  <script defer src="t29.js?v=82"></script>
+  <script defer src="sound.js?v=85"></script>
+  <script defer src="app.js?v=85"></script>
+  <script defer src="t29.js?v=85"></script>
 </body>
 </html>
