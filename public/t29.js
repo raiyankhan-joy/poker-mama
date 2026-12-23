@@ -28,6 +28,7 @@
   let sweepCleanupTimer = null;
   let lastHandCodes = '';
   let lastHandSig = '';
+  let lastPickerSig = '';
   let seenHandCodes = new Set();
   let lastRoundNumber = -1;
   let lastTrickCardCount = 0;
@@ -47,6 +48,7 @@
     }
     lastHandCodes = '';
     lastHandSig = '';
+    lastPickerSig = '';
     seenHandCodes = new Set();
     lastRoundNumber = -1;
     lastTrickCardCount = 0;
@@ -288,11 +290,12 @@
     sendMsg({ type: 't29_declare_pair' });
   });
 
-  // Single delegated click listener on player's hand — 0ms optimistic card throw right onto the felt!
-  $('t29-my-hand')?.addEventListener('click', (e) => {
-    if (playActionLock) return;
-    const cardEl = e.target.closest('.t29-card.t29-playable');
-    if (!cardEl) return;
+  // Ultra-responsive tap handler on player's hand (0ms touch-up response, zero missed taps on mobile!)
+  const myHandContainer = $('t29-my-hand');
+  let handTapStart = null;
+
+  function triggerPlayCardEl(cardEl) {
+    if (playActionLock || !cardEl) return;
     const code = cardEl.dataset.code;
     if (!code) return;
     playActionLock = true;
@@ -321,7 +324,31 @@
     cardEl.classList.add('t29-flying-out');
     playSfx('card');
     sendMsg({ type: 't29_play_card', cardCode: code });
-    setTimeout(() => { playActionLock = false; }, 1000);
+    setTimeout(() => { playActionLock = false; }, 900);
+  }
+
+  myHandContainer?.addEventListener('pointerdown', (e) => {
+    const cardEl = e.target.closest('.t29-card.t29-playable');
+    if (!cardEl) { handTapStart = null; return; }
+    handTapStart = { x: e.clientX, y: e.clientY, el: cardEl };
+  }, { passive: true });
+
+  myHandContainer?.addEventListener('pointerup', (e) => {
+    if (!handTapStart) return;
+    const dx = Math.abs(e.clientX - handTapStart.x);
+    const dy = Math.abs(e.clientY - handTapStart.y);
+    const targetEl = handTapStart.el;
+    handTapStart = null;
+    if (dx < 16 && dy < 24 && targetEl.classList.contains('t29-playable')) {
+      triggerPlayCardEl(targetEl);
+    }
+  }, { passive: true });
+
+  myHandContainer?.addEventListener('pointercancel', () => { handTapStart = null; }, { passive: true });
+
+  myHandContainer?.addEventListener('click', (e) => {
+    const cardEl = e.target.closest('.t29-card.t29-playable');
+    if (cardEl) triggerPlayCardEl(cardEl);
   });
 
   function updateBidDisplay() {
@@ -642,32 +669,36 @@
 
       const pickerEl = $('t29-team-picker');
       if (pickerEl) {
-        const teamA = state.players.filter((p) => p.team === 'A');
-        const teamB = state.players.filter((p) => p.team === 'B');
-        const renderTeamCol = (label, cls, members) => {
-          const rows = [0, 1].map((slot) => {
-            const p = members[slot];
-            if (!p) return '<div class="t29-pair-row empty">Waiting for player...</div>';
-            const swapBtn = isHost && state.players.length >= 2
-              ? `<button type="button" class="t29-swap-btn" data-pid="${escapeHtml(p.id)}" title="Swap to opposite team">⇄ Swap</button>`
-              : '';
-            return `
-              <div class="t29-pair-row">
-                <span class="t29-pair-name">${escapeHtml(p.name)}${p.id === t29MyId ? ' (You)' : ''}${p.isBot ? ' [AI]' : ''}</span>
-                ${swapBtn}
-              </div>
-            `;
-          }).join('');
-          return `<div class="t29-pair-col ${cls}"><div class="t29-pair-title">${label}</div>${rows}</div>`;
-        };
-        pickerEl.innerHTML = renderTeamCol('Team A (Partners)', 'col-a', teamA) + renderTeamCol('Team B (Partners)', 'col-b', teamB);
-        if (isHost) {
-          pickerEl.querySelectorAll('.t29-swap-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const pid = btn.dataset.pid;
-              if (pid) sendMsg({ type: 't29_switch_team', targetPlayerId: pid });
+        const pickerSig = `${isHost ? 1 : 0}|${state.players.map((p) => `${p.id}:${p.name}:${p.team}:${p.isBot ? 1 : 0}`).join(',')}`;
+        if (pickerSig !== lastPickerSig) {
+          lastPickerSig = pickerSig;
+          const teamA = state.players.filter((p) => p.team === 'A');
+          const teamB = state.players.filter((p) => p.team === 'B');
+          const renderTeamCol = (label, cls, members) => {
+            const rows = [0, 1].map((slot) => {
+              const p = members[slot];
+              if (!p) return '<div class="t29-pair-row empty">Waiting for player...</div>';
+              const swapBtn = isHost && state.players.length >= 2
+                ? `<button type="button" class="t29-swap-btn" data-pid="${escapeHtml(p.id)}" title="Swap to opposite team">⇄ Swap</button>`
+                : '';
+              return `
+                <div class="t29-pair-row">
+                  <span class="t29-pair-name">${escapeHtml(p.name)}${p.id === t29MyId ? ' (You)' : ''}${p.isBot ? ' [AI]' : ''}</span>
+                  ${swapBtn}
+                </div>
+              `;
+            }).join('');
+            return `<div class="t29-pair-col ${cls}"><div class="t29-pair-title">${label}</div>${rows}</div>`;
+          };
+          pickerEl.innerHTML = renderTeamCol('Team A (Partners)', 'col-a', teamA) + renderTeamCol('Team B (Partners)', 'col-b', teamB);
+          if (isHost) {
+            pickerEl.querySelectorAll('.t29-swap-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const pid = btn.dataset.pid;
+                if (pid) sendMsg({ type: 't29_switch_team', targetPlayerId: pid });
+              });
             });
-          });
+          }
         }
       }
     } else {

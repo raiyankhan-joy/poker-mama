@@ -145,6 +145,13 @@
         deviceId: myDeviceId,
         playerName: (playerNameInput?.value || '').trim().slice(0, 24)
       });
+      if (queuedWsPayload && Date.now() - queuedWsPayload.ts < 3500) {
+        const p = queuedWsPayload.payload;
+        queuedWsPayload = null;
+        ws.send(JSON.stringify(p));
+      } else {
+        queuedWsPayload = null;
+      }
     });
 
     ws.addEventListener('message', (event) => {
@@ -310,9 +317,16 @@
     }, 3450);
   }
 
+  let queuedWsPayload = null;
   function send(payload) {
-    if (!ws || ws.readyState !== WebSocket.OPEN) {
-      showToast('Connecting to server... please try again.');
+    if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
+      queuedWsPayload = { payload, ts: Date.now() };
+      showToast('Reconnecting...');
+      connectWS();
+      return;
+    }
+    if (ws.readyState === WebSocket.CONNECTING) {
+      queuedWsPayload = { payload, ts: Date.now() };
       return;
     }
     ws.send(JSON.stringify(payload));
