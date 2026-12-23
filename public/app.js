@@ -846,6 +846,7 @@
     });
   }
 
+  let lastLiveRoomsSig = '';
   async function fetchLiveRooms() {
     const listEl = $('live-tables-list');
     const onlineTextEl = $('lobby-online-text');
@@ -853,12 +854,16 @@
     try {
       const res = await fetch('/api/rooms');
       const data = await res.json();
-      lastLiveRoomsData = Array.isArray(data.rooms) ? data.rooms : [];
-      const count = lastLiveRoomsData.length;
+      const roomsArr = Array.isArray(data.rooms) ? data.rooms : [];
+      const count = roomsArr.length;
       const onlineLabel = `${data.onlinePlayers || 1} Online • ${count} ${count === 1 ? 'Table' : 'Tables'}`;
-      if (onlineTextEl) onlineTextEl.textContent = onlineLabel;
+      if (onlineTextEl && onlineTextEl.textContent !== onlineLabel) onlineTextEl.textContent = onlineLabel;
       const t29OnlineTextEl = $('t29-online-text');
-      if (t29OnlineTextEl) t29OnlineTextEl.textContent = onlineLabel;
+      if (t29OnlineTextEl && t29OnlineTextEl.textContent !== onlineLabel) t29OnlineTextEl.textContent = onlineLabel;
+      const sig = JSON.stringify(roomsArr);
+      if (sig === lastLiveRoomsSig) return;
+      lastLiveRoomsSig = sig;
+      lastLiveRoomsData = roomsArr;
       renderLiveTablesList();
     } catch (_) {
       // ignore transient network errors
@@ -3521,17 +3526,30 @@
     }
   }, 5000);
 
-  // Lock exact visible mobile viewport height (fixes bottom action-dock cut off on Android/iOS browsers!)
-  function syncAppViewportHeight() {
+  // Debounced mobile viewport height sync (NEVER fires full-page reflow during mobile scroll!)
+  let lastAppVh = 0;
+  let vhSyncTimer = null;
+  function applyAppViewportHeight(force = false) {
     const h = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
-    if (h > 200) {
-      document.documentElement.style.setProperty('--app-vh', `${h}px`);
-    }
+    if (h <= 200) return;
+    // Skip tiny address-bar scroll jitters (< 24px) while in Lobby so mobile scroll stays 60 FPS!
+    const inLobby = lobbyScreen && !lobbyScreen.classList.contains('hidden');
+    if (!force && inLobby && Math.abs(h - lastAppVh) < 80) return;
+    if (!force && Math.abs(h - lastAppVh) < 12) return;
+    lastAppVh = h;
+    document.documentElement.style.setProperty('--app-vh', `${h}px`);
   }
-  syncAppViewportHeight();
-  window.addEventListener('resize', syncAppViewportHeight, { passive: true });
-  window.addEventListener('orientationchange', () => setTimeout(syncAppViewportHeight, 120), { passive: true });
-  window.visualViewport?.addEventListener('resize', syncAppViewportHeight, { passive: true });
+  function scheduleViewportSync() {
+    if (vhSyncTimer) clearTimeout(vhSyncTimer);
+    vhSyncTimer = setTimeout(() => {
+      vhSyncTimer = null;
+      applyAppViewportHeight(false);
+    }, 160);
+  }
+  applyAppViewportHeight(true);
+  window.addEventListener('resize', scheduleViewportSync, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(() => applyAppViewportHeight(true), 180), { passive: true });
+  window.visualViewport?.addEventListener('resize', scheduleViewportSync, { passive: true });
 
   // Boot WebSocket connection
   connectWS();

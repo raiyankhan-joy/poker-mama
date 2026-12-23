@@ -128,7 +128,6 @@
   }
 
   $('btn-t29-solo')?.addEventListener('click', () => {
-    window.__enterTableOrientation?.();
     const { name, avatar } = getPlayerProfile();
     sendMsg({
       type: 't29_create_room',
@@ -137,10 +136,10 @@
       targetScore: selectedTargetScore,
       fillWithBots: true
     });
+    window.__enterTableOrientation?.();
   });
 
   $('btn-t29-create')?.addEventListener('click', () => {
-    window.__enterTableOrientation?.();
     const { name, avatar } = getPlayerProfile();
     sendMsg({
       type: 't29_create_room',
@@ -149,6 +148,7 @@
       targetScore: selectedTargetScore,
       fillWithBots: false
     });
+    window.__enterTableOrientation?.();
   });
 
   $('btn-t29-join')?.addEventListener('click', () => {
@@ -161,9 +161,9 @@
       input?.focus();
       return;
     }
-    window.__enterTableOrientation?.();
     const { name, avatar } = getPlayerProfile();
     sendMsg({ type: 'join_room', roomId: code, playerName: name, avatar });
+    window.__enterTableOrientation?.();
   });
 
   // ================= 29 TABLE CONTROLS =================

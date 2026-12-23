@@ -24,10 +24,11 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
-  background: radial-gradient(circle at top, #111c2d 0%, #070b12 75%);
+  background: #090e14;
   color: var(--text-main);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
+  touch-action: manipulation;
 }
 
 .hidden {
@@ -4511,17 +4512,22 @@ button:active:not(:disabled),
   -webkit-overflow-scrolling: touch;
 }
 
-/* ================= MOBILE 60 FPS ULTRA-FAST SCROLL & TAP MODE ================= */
+/* ================= MOBILE 60 FPS ULTRA-FAST SCROLL & TAP MODE (v81) ================= */
 @media (max-width: 960px), (hover: none), (pointer: coarse) {
-  *,
-  *::before,
-  *::after {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+  html,
+  body {
+    background: #090e14 !important;
+    overflow-x: clip !important;
+    -webkit-overflow-scrolling: touch;
   }
 
   .lobby-bg-glow {
     display: none !important;
+  }
+
+  .live-dot,
+  .thinking-dots span {
+    animation: none !important;
   }
 
   .brand-header h1,
@@ -4535,20 +4541,29 @@ button:active:not(:disabled),
   .player-name-bar,
   .live-table-row,
   .live-table-row:hover {
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28) !important;
     transition: none !important;
     transform: none !important;
   }
 
-  /* Kill heavy 60px-75px shadows & continuous 60fps box-shadow animations on Android WebView */
+  /* Ultra-lightweight GPU shadows for Poker & 29 tables on mobile (zero hang/jank!) */
   .table-rail,
+  .t29-table-shell .table-rail,
   .poker-table.high-stakes-glow .table-rail {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(245, 197, 66, 0.28) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5) !important;
   }
 
-  .table-felt {
+  .table-felt,
+  .t29-felt {
     box-shadow: none !important;
     contain: layout style paint;
+  }
+
+  .t29-center-hud,
+  .t29-bid-bar,
+  .t29-trump-picker,
+  .t29-dock {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4) !important;
   }
 
   .action-dock,
@@ -4557,7 +4572,7 @@ button:active:not(:disabled),
   }
 
   .playing-card {
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.36) !important;
     transition: none !important;
   }
 
