@@ -23,8 +23,10 @@
   let t29RafId = 0;
   let lastSeatSigs = ['', '', '', ''];
   let lastTrickSig = '';
+  let renderedTrickKeys = new Set();
   let lastHandSig = '';
-  let lastPickerSig = '';
+  let seenHandCodes = new Set();
+  let lastRoundNumber = -1;
   let lastTrickCardCount = 0;
   let lastTrumpRevealed = false;
   let lastPhase = '';
@@ -34,12 +36,16 @@
   function resetT29Caches() {
     lastSeatSigs = ['', '', '', ''];
     lastTrickSig = '';
+    renderedTrickKeys = new Set();
     lastHandSig = '';
-    lastPickerSig = '';
+    seenHandCodes = new Set();
+    lastRoundNumber = -1;
     lastTrickCardCount = 0;
     lastTrumpRevealed = false;
     lastPhase = '';
     playActionLock = false;
+    const tz = $('t29-trick-zone');
+    if (tz) tz.innerHTML = '';
     if (roundCountdownTimer) {
       clearInterval(roundCountdownTimer);
       roundCountdownTimer = null;
@@ -243,18 +249,24 @@
 
   function renderCardFace(card, extraClass = '', styleAttr = '') {
     const isRed = card.suit === 'H' || card.suit === 'D';
-    const ptBadge = card.points > 0 ? `<span class="t29-pt-dot">+${card.points}</span>` : '';
+    const isHigh = card.points > 0;
+    const ptTier = card.points >= 3 ? 'pt-3' : card.points === 2 ? 'pt-2' : 'pt-1';
+    const ptBadge = card.points > 0
+      ? `<span class="t29-pt-badge ${ptTier}">+${card.points}</span>`
+      : '';
     const styleStr = styleAttr ? ` style="${styleAttr}"` : '';
     return `
-      <div class="playing-card t29-card ${isRed ? 'red' : ''} ${extraClass}" data-code="${escapeHtml(card.code)}"${styleStr}>
-        <div class="card-corner">
-          <span class="card-rank">${escapeHtml(card.label)}</span>
-          <span class="card-suit-sm">${escapeHtml(card.symbol)}</span>
+      <div class="t29-card ${isRed ? 'red' : 'black'} ${isHigh ? 't29-high' : ''} ${extraClass}" data-code="${escapeHtml(card.code)}"${styleStr}>
+        <div class="t29-corner">
+          <span class="t29-rank">${escapeHtml(card.label)}</span>
+          <span class="t29-suit">${escapeHtml(card.symbol)}</span>
         </div>
-        <div class="card-center-suit">${escapeHtml(card.symbol)}</div>
-        <div class="card-corner-br">
-          <span class="card-rank">${escapeHtml(card.label)}</span>
-          <span class="card-suit-sm">${escapeHtml(card.symbol)}</span>
+        <div class="t29-center">
+          <span class="t29-pip">${escapeHtml(card.symbol)}</span>
+        </div>
+        <div class="t29-corner-br">
+          <span class="t29-rank">${escapeHtml(card.label)}</span>
+          <span class="t29-suit">${escapeHtml(card.symbol)}</span>
         </div>
         ${ptBadge}
       </div>
@@ -329,6 +341,19 @@
     const slotIds = ['t29-seat-bottom', 't29-seat-left', 't29-seat-top', 't29-seat-right'];
     const posLabels = ['You', 'Opponent', 'Partner', 'Opponent'];
 
+    // Detect new round transition so cards deal fresh and old trick/hand caches clear cleanly
+    const curRound = Number(state.roundNumber || 0);
+    if (curRound !== lastRoundNumber) {
+      lastRoundNumber = curRound;
+      seenHandCodes = new Set();
+      renderedTrickKeys = new Set();
+      lastTrickSig = '';
+      lastHandSig = '';
+    }
+    if (state.phase === 'LOBBY' || state.phase === 'ROUND_END' || state.phase === 'MATCH_OVER') {
+      seenHandCodes = new Set();
+    }
+
     // Subtle sound cues on state transitions
     const curTrickLen = state.currentTrick ? state.currentTrick.length : 0;
     if (curTrickLen > lastTrickCardCount) playSfx('card');
@@ -387,27 +412,56 @@
       `;
     });
 
-    // Center 4-card trick area (diffed so cards animate smoothly without flickering)
+    // Center 4-card trick area (incremental per-card diffing: ZERO flicker on previously played cards!)
     const trickZone = $('t29-trick-zone');
     if (trickZone) {
-      const displayCards = state.currentTrick.length > 0
-        ? state.currentTrick
-        : (state.lastTrick?.cards || []);
-      const trickSig = `${state.phase}|${state.trickPausePending ? state.trickWinnerId : ''}|${displayCards.map((e) => `${e.playerId}:${e.card.code}`).join(',')}`;
+      const displayCards = state.phase === 'PLAYING' ? (state.currentTrick || []) : [];
+      const trickSig = `${state.phase}|${state.trickNumber}|${state.trickPausePending ? state.trickWinnerId : ''}|${displayCards.map((e) => `${e.playerId}:${e.card.code}`).join(',')}`;
       if (trickSig !== lastTrickSig) {
         lastTrickSig = trickSig;
-        const slotClasses = ['trick-bottom', 'trick-left', 'trick-top', 'trick-right'];
-        let trickHtml = '';
-        for (const entry of displayCards) {
-          const relSlot = ordered.findIndex((p) => p && p.id === entry.playerId);
-          const cls = slotClasses[relSlot >= 0 ? relSlot : 0];
-          const isWin = state.trickPausePending && state.trickWinnerId === entry.playerId ? ' winning-card' : '';
-          trickHtml += `<div class="t29-trick-slot ${cls}">${renderCardFace(entry.card, 'small' + isWin)}</div>`;
+        if (displayCards.length === 0) {
+          renderedTrickKeys.clear();
+          if (state.phase === 'PLAYING' && state.validActions?.isMyTurn) {
+            trickZone.innerHTML = '<div class="t29-trick-hint">Your lead — tap a card</div>';
+          } else {
+            trickZone.innerHTML = '';
+          }
+        } else {
+          // Remove hint if present
+          const hint = trickZone.querySelector('.t29-trick-hint');
+          if (hint) hint.remove();
+
+          const slotClasses = ['trick-bottom', 'trick-left', 'trick-top', 'trick-right'];
+          const activeKeys = new Set();
+
+          for (const entry of displayCards) {
+            const key = `${entry.playerId}:${entry.card.code}`;
+            activeKeys.add(key);
+            const isWinner = Boolean(state.trickPausePending && state.trickWinnerId === entry.playerId);
+            let slotEl = trickZone.querySelector(`.t29-trick-slot[data-tkey="${CSS.escape(key)}"]`);
+            if (!slotEl) {
+              const relSlot = ordered.findIndex((p) => p && p.id === entry.playerId);
+              const cls = slotClasses[relSlot >= 0 ? relSlot : 0];
+              const wrap = document.createElement('div');
+              wrap.className = `t29-trick-slot ${cls}`;
+              wrap.dataset.tkey = key;
+              wrap.innerHTML = renderCardFace(entry.card, 't29-trick-card' + (isWinner ? ' winning-card' : ''));
+              trickZone.appendChild(wrap);
+              renderedTrickKeys.add(key);
+            } else {
+              const cardEl = slotEl.querySelector('.t29-card');
+              if (cardEl) cardEl.classList.toggle('winning-card', isWinner);
+            }
+          }
+
+          // Clean up any stale cards from previous trick
+          trickZone.querySelectorAll('.t29-trick-slot').forEach((el) => {
+            if (!activeKeys.has(el.dataset.tkey)) {
+              el.remove();
+            }
+          });
+          renderedTrickKeys = activeKeys;
         }
-        if (!trickHtml && state.phase === 'PLAYING') {
-          trickHtml = '<div class="t29-trick-hint">Lead a card to start the trick</div>';
-        }
-        trickZone.innerHTML = trickHtml;
       }
     }
 
@@ -541,30 +595,43 @@
     $('btn-t29-reveal-trump')?.classList.toggle('hidden', !v.canRevealTrump);
     $('btn-t29-declare-pair')?.classList.toggle('hidden', !v.canDeclarePair);
 
-    // Render viewer's hand (signature-cached so hand never flickers when bots act!)
+    // Render viewer's hand (signature-cached + smooth deal-in for new cards on every round!)
     const myHandEl = $('t29-my-hand');
     const me = state.players.find((p) => p.id === t29MyId);
     if (myHandEl) {
       const legalArr = v.legalCards || [];
       const canPlayNow = state.phase === 'PLAYING' && v.isMyTurn;
+      const knownTrumpSuit = state.trumpSuit || '';
       const handCodes = me && Array.isArray(me.hand) ? me.hand.map((c) => c.code).join(',') : '';
-      const handSig = `${handCodes}|${canPlayNow ? legalArr.join(',') : 'wait'}`;
+      const handSig = `${curRound}|${handCodes}|${knownTrumpSuit}|${canPlayNow ? legalArr.join(',') : 'wait'}`;
       if (handSig !== lastHandSig) {
         lastHandSig = handSig;
         if (me && Array.isArray(me.hand) && me.hand.length > 0) {
           const legalSet = new Set(legalArr);
           const total = me.hand.length;
           const mid = (total - 1) / 2;
+          const isCompactFan = total >= 7;
+          myHandEl.dataset.count = String(total);
+          let newCardSeq = 0;
           myHandEl.innerHTML = me.hand
             .map((c, idx) => {
               const isLegal = canPlayNow && legalSet.has(c.code);
-              const cls = canPlayNow ? (isLegal ? 't29-playable' : 't29-dim') : '';
-              const rot = ((idx - mid) * (total > 6 ? 2.4 : 3.2)).toFixed(1);
-              const lift = (Math.pow(idx - mid, 2) * 0.9).toFixed(1);
-              return renderCardFace(c, cls, `--fan-rot:${rot}deg;--fan-y:${lift}px`);
+              const isTrump = Boolean(knownTrumpSuit && c.suit === knownTrumpSuit);
+              const isNew = !seenHandCodes.has(c.code);
+              const classes = [];
+              if (canPlayNow) classes.push(isLegal ? 't29-playable' : 't29-dim');
+              if (isTrump) classes.push('t29-trump-card');
+              if (isNew) classes.push('t29-deal-in');
+              const rotStep = isCompactFan ? 1.8 : total >= 5 ? 2.4 : 3.0;
+              const rot = ((idx - mid) * rotStep).toFixed(1);
+              const lift = (Math.pow(idx - mid, 2) * (isCompactFan ? 0.55 : 0.85)).toFixed(1);
+              const dealDelay = isNew ? `;--deal-delay:${(newCardSeq++ * 36)}ms` : '';
+              return renderCardFace(c, classes.join(' '), `--fan-rot:${rot}deg;--fan-y:${lift}px${dealDelay}`);
             })
             .join('');
+          me.hand.forEach((c) => seenHandCodes.add(c.code));
         } else {
+          myHandEl.dataset.count = '0';
           myHandEl.innerHTML = '';
         }
       }

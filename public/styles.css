@@ -4990,8 +4990,8 @@ button:active:not(:disabled),
 
 .t29-trick-zone {
   position: relative;
-  width: 230px;
-  height: 156px;
+  width: 244px;
+  height: 170px;
   margin: auto 0;
   display: flex;
   align-items: center;
@@ -5003,15 +5003,15 @@ button:active:not(:disabled),
   will-change: transform, opacity;
 }
 
-@keyframes t29SlideBottom { from { opacity: 0; transform: translate(-50%, 26px) scale(0.88); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-@keyframes t29SlideTop { from { opacity: 0; transform: translate(-50%, -26px) scale(0.88); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-@keyframes t29SlideLeft { from { opacity: 0; transform: translate(-26px, -50%) scale(0.88); } to { opacity: 1; transform: translate(0, -50%) scale(1); } }
-@keyframes t29SlideRight { from { opacity: 0; transform: translate(26px, -50%) scale(0.88); } to { opacity: 1; transform: translate(0, -50%) scale(1); } }
+@keyframes t29SlideBottom { from { opacity: 0; transform: translate(-50%, 26px) scale(0.86); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes t29SlideTop { from { opacity: 0; transform: translate(-50%, -26px) scale(0.86); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes t29SlideLeft { from { opacity: 0; transform: translate(-26px, -50%) scale(0.86); } to { opacity: 1; transform: translate(0, -50%) scale(1); } }
+@keyframes t29SlideRight { from { opacity: 0; transform: translate(26px, -50%) scale(0.86); } to { opacity: 1; transform: translate(0, -50%) scale(1); } }
 
-.t29-trick-slot.trick-top { top: 0; left: 50%; transform: translateX(-50%); animation: t29SlideTop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.t29-trick-slot.trick-bottom { bottom: 0; left: 50%; transform: translateX(-50%); animation: t29SlideBottom 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.t29-trick-slot.trick-left { left: 8px; top: 50%; transform: translateY(-50%); animation: t29SlideLeft 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.t29-trick-slot.trick-right { right: 8px; top: 50%; transform: translateY(-50%); animation: t29SlideRight 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.t29-trick-slot.trick-top { top: 0; left: 50%; transform: translateX(-50%); z-index: 2; animation: t29SlideTop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.t29-trick-slot.trick-bottom { bottom: 0; left: 50%; transform: translateX(-50%); z-index: 4; animation: t29SlideBottom 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.t29-trick-slot.trick-left { left: 6px; top: 50%; transform: translateY(-50%); z-index: 3; animation: t29SlideLeft 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.t29-trick-slot.trick-right { right: 6px; top: 50%; transform: translateY(-50%); z-index: 3; animation: t29SlideRight 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 .t29-trick-hint {
   color: rgba(253, 230, 138, 0.72);
@@ -5097,114 +5097,272 @@ button:active:not(:disabled),
   transform: translateY(-2px);
 }
 
-/* Arc-Fanned Real Ivory Physical Playing Cards */
+/* ================= BESPOKE LUXURY 29 PLAYING CARDS (v76) ================= */
+/* Completely independent from Poker .playing-card so mobile Poker rules never break 29 cards */
 .t29-my-hand {
   display: flex;
   align-items: flex-end;
   justify-content: center;
   gap: 0;
   flex-wrap: nowrap;
-  overflow-x: auto;
+  overflow: visible;
+  width: 100%;
   max-width: 100%;
-  padding: 10px 14px 4px;
+  padding: 14px 12px 6px;
+  min-height: 108px;
+}
+
+@keyframes t29CardDeal {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.86) rotate(var(--fan-rot, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-y, 0px)) scale(1);
+  }
 }
 
 .t29-card {
-  width: 66px;
-  height: 94px;
+  width: 68px;
+  height: 98px;
   flex-shrink: 0;
   position: relative;
-  border-radius: 9px;
-  background: linear-gradient(160deg, #fffefb 0%, #f6efe0 100%) !important;
-  border: 1.5px solid #dfd3bd !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 6px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #fffefb 0%, #f8f2e4 62%, #eee3cb 100%);
+  border: 1.5px solid #d9cbb0;
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.48),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.85);
-  color: #16181d;
+    0 7px 16px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 6px rgba(138, 108, 62, 0.12);
+  color: #141821;
+  font-weight: 800;
+  user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
-}
-
-.t29-card.t29-flying-out {
-  transform: translateY(-34px) scale(0.92) !important;
-  opacity: 0.35 !important;
-  pointer-events: none;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease, box-shadow 0.16s ease;
 }
 
 .t29-card.red {
-  color: #b91c1c !important;
+  color: #c81e2b;
 }
 
+.t29-card.black {
+  color: #141821;
+}
+
+/* Subtle gold inner trim on point cards (J, 9, A, 10) for instant scanability */
+.t29-card.t29-high {
+  background: linear-gradient(155deg, #fffef9 0%, #fcf4df 68%, #f3e4be 100%);
+  border-color: #d6b877;
+}
+
+/* Subtle top gold accent on cards matching known Trump suit */
+.t29-card.t29-trump-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #eab308, #fde047, #eab308);
+  pointer-events: none;
+}
+
+.t29-card.t29-deal-in {
+  animation: t29CardDeal 0.24s cubic-bezier(0.22, 1, 0.36, 1) var(--deal-delay, 0ms) both;
+}
+
+.t29-card.t29-flying-out {
+  transform: translateY(-38px) scale(0.9) !important;
+  opacity: 0.25 !important;
+  pointer-events: none;
+}
+
+/* Hand fan spacing adapts cleanly by card count (1-4 spacious, 5-6 snug, 7-8 compact) */
 .t29-my-hand .t29-card {
-  margin-left: -10px;
+  margin-left: -6px;
   transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-y, 0px));
   transform-origin: bottom center;
+  will-change: transform;
+}
+
+.t29-my-hand[data-count="1"] .t29-card,
+.t29-my-hand[data-count="2"] .t29-card,
+.t29-my-hand[data-count="3"] .t29-card,
+.t29-my-hand[data-count="4"] .t29-card {
+  margin-left: 6px;
+}
+
+.t29-my-hand[data-count="7"] .t29-card,
+.t29-my-hand[data-count="8"] .t29-card {
+  margin-left: -10px;
 }
 
 .t29-my-hand .t29-card:first-child {
-  margin-left: 0;
+  margin-left: 0 !important;
 }
 
-.t29-card .card-corner-br {
+/* Card inner typography (crisp, balanced, zero collision) */
+.t29-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.95;
+  width: fit-content;
+  z-index: 2;
+}
+
+.t29-corner .t29-rank {
+  font-size: 1.02rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.t29-corner .t29-suit {
+  font-size: 0.82rem;
+  margin-top: 1px;
+}
+
+.t29-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.t29-pip {
+  font-size: 2rem;
+  line-height: 1;
+  opacity: 0.9;
+  transform: translateY(2px);
+}
+
+.t29-corner-br {
   position: absolute;
   bottom: 4px;
   right: 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 0.95;
+  line-height: 0.92;
   transform: rotate(180deg);
-  font-size: 0.62rem;
-  font-weight: 800;
   opacity: 0.72;
+  pointer-events: none;
 }
 
-.t29-card.small .card-corner-br {
+.t29-corner-br .t29-rank {
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.t29-corner-br .t29-suit {
+  font-size: 0.62rem;
+}
+
+/* Point Badges (+3 Jack, +2 Nine, +1 Ace/Ten) */
+.t29-pt-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 0.56rem;
+  font-weight: 900;
+  line-height: 1.15;
+  padding: 1px 4px;
+  border-radius: 5px;
+  letter-spacing: -0.02em;
+  z-index: 3;
+}
+
+.t29-pt-badge.pt-3 {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fffdf7;
+  box-shadow: 0 1px 4px rgba(180, 83, 9, 0.4);
+}
+
+.t29-pt-badge.pt-2 {
+  background: rgba(217, 119, 6, 0.18);
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, 0.45);
+}
+
+.t29-pt-badge.pt-1 {
+  background: rgba(16, 185, 129, 0.16);
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+/* Center Trick Cards (cleanly proportioned on felt) */
+.t29-card.t29-trick-card {
+  width: 56px;
+  height: 80px;
+  padding: 4px 5px;
+  border-radius: 8px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.t29-card.t29-trick-card .t29-corner .t29-rank {
+  font-size: 0.88rem;
+}
+
+.t29-card.t29-trick-card .t29-corner .t29-suit {
+  font-size: 0.72rem;
+}
+
+.t29-card.t29-trick-card .t29-pip {
+  font-size: 1.6rem;
+}
+
+.t29-card.t29-trick-card .t29-corner-br {
   display: none;
 }
 
+/* Playable / Dimmed / Winning states */
 .t29-card.t29-playable {
   cursor: pointer;
-  border-color: #eab308 !important;
+  border-color: #eab308;
+  transform: rotate(var(--fan-rot, 0deg)) translateY(calc(var(--fan-y, 0px) - 5px));
   box-shadow:
-    0 0 0 2px rgba(244, 201, 93, 0.45),
+    0 0 0 2px rgba(244, 201, 93, 0.52),
     0 10px 22px rgba(0, 0, 0, 0.56);
 }
 
-.t29-card.t29-playable:hover {
-  transform: rotate(0deg) translateY(-14px) scale(1.06);
-  z-index: 20;
-  box-shadow:
-    0 0 0 2px #f4c95d,
-    0 16px 28px rgba(0, 0, 0, 0.65);
+@media (hover: hover) {
+  .t29-card.t29-playable:hover {
+    transform: rotate(0deg) translateY(-16px) scale(1.07);
+    z-index: 25;
+    box-shadow:
+      0 0 0 2.5px #f4c95d,
+      0 18px 30px rgba(0, 0, 0, 0.68);
+  }
+}
+
+.t29-card.t29-playable:active {
+  transform: rotate(0deg) translateY(-14px) scale(1.04);
+  z-index: 25;
 }
 
 .t29-card.t29-dim {
-  opacity: 0.46;
-  filter: saturate(0.55);
+  opacity: 0.44;
+  filter: saturate(0.5);
   cursor: not-allowed;
 }
 
 .t29-card.winning-card {
   border-color: #f4c95d !important;
   box-shadow:
-    0 0 0 3px rgba(244, 201, 93, 0.85),
-    0 0 24px rgba(244, 201, 93, 0.65) !important;
+    0 0 0 3px rgba(244, 201, 93, 0.9),
+    0 0 24px rgba(244, 201, 93, 0.7) !important;
   transform: scale(1.08);
-}
-
-.t29-pt-dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  font-size: 0.54rem;
-  font-weight: 900;
-  color: #065f46;
-  background: rgba(16, 185, 129, 0.18);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  padding: 0 4px;
-  border-radius: 4px;
 }
 
 @media (max-width: 768px) {
@@ -5214,11 +5372,11 @@ button:active:not(:disabled),
   }
 
   .t29-arena {
-    padding: 34px 48px 30px;
+    padding: 32px 20px 28px;
   }
 
   .t29-seat-card {
-    min-width: 112px;
+    min-width: 106px;
     padding: 5px 8px 5px 6px;
     gap: 6px;
     font-size: 0.66rem;
@@ -5229,26 +5387,24 @@ button:active:not(:disabled),
     height: 24px;
     font-size: 0.64rem;
   }
-
-  .t29-card {
-    width: 48px;
-    height: 68px;
-  }
-
-  .t29-my-hand .t29-card {
-    margin-left: -6px;
-  }
 }
 
 @media (max-height: 540px) and (orientation: landscape) {
   .t29-arena { padding: 24px 62px 22px; }
-  .t29-seat-card { min-width: 110px; padding: 4px 8px 4px 6px; font-size: 0.64rem; }
+  .t29-seat-card { min-width: 108px; padding: 4px 8px 4px 6px; font-size: 0.64rem; }
   .t29-avatar { width: 22px; height: 22px; font-size: 0.6rem; }
-  .t29-center-cluster { padding: 14px 16px 12px; }
-  .t29-trick-zone { width: 170px; height: 110px; }
-  .t29-dock { padding: 4px 10px; gap: 4px; }
-  .t29-my-hand { padding: 4px 8px 2px; }
-  .t29-card { width: 46px; height: 64px; }
+  .t29-center-cluster { padding: 14px 16px 10px; }
+  .t29-trick-zone { width: 184px; height: 118px; }
+  .t29-dock { padding: 4px 10px calc(6px + env(safe-area-inset-bottom)); gap: 4px; }
+  .t29-my-hand { padding: 8px 8px 2px; min-height: 78px; }
+  .t29-card { width: 52px; height: 74px; padding: 3px 4px; border-radius: 8px; }
+  .t29-card .t29-corner .t29-rank { font-size: 0.84rem; }
+  .t29-card .t29-corner .t29-suit { font-size: 0.68rem; }
+  .t29-card .t29-pip { font-size: 1.45rem; }
+  .t29-card .t29-corner-br { display: none; }
+  .t29-card.t29-trick-card { width: 44px; height: 62px; }
+  .t29-card.t29-trick-card .t29-corner .t29-rank { font-size: 0.74rem; }
+  .t29-card.t29-trick-card .t29-pip { font-size: 1.25rem; }
 }
 
 /* ================= HUMAN-CRAFTED EDITORIAL CASINO POLISH (v50) ================= */
@@ -5645,14 +5801,14 @@ body {
     padding: 18px 16px;
   }
 
-  .t29-table-felt {
-    width: min(760px, calc(100vw - 32px));
-    max-height: 54dvh;
+  .t29-card {
+    width: 60px;
+    height: 86px;
   }
 
-  .t29-card {
-    width: 48px;
-    height: 68px;
+  .t29-card.t29-trick-card {
+    width: 52px;
+    height: 74px;
   }
 }
 
@@ -5711,37 +5867,136 @@ body {
   }
 
   .t29-arena {
-    padding: 36px 46px 32px;
+    padding: 30px 14px 28px;
   }
 
   .t29-table-shell {
     width: 100%;
-    height: min(300px, 100%);
-    min-height: 175px;
+    height: min(320px, 100%);
+    min-height: 200px;
+  }
+
+  .t29-pos-left { left: 2%; top: 50%; transform: translate(0, -50%); }
+  .t29-pos-right { right: 2%; top: 50%; transform: translate(0, -50%); }
+  .t29-pos-top { top: 0%; left: 50%; transform: translate(-50%, -42%); }
+  .t29-pos-bottom { bottom: 0%; left: 50%; transform: translate(-50%, 42%); }
+
+  .t29-seat-card {
+    min-width: 96px;
+    max-width: 122px;
+    padding: 4px 7px 4px 5px;
+    gap: 5px;
+    font-size: 0.64rem;
+  }
+
+  .t29-seat-name {
+    max-width: 64px;
   }
 
   .t29-mini-back {
-    width: 18px;
-    height: 25px;
+    width: 16px;
+    height: 23px;
+    margin-left: -8px;
+  }
+
+  .t29-center-cluster {
+    padding: 26px 10px 22px;
   }
 
   .t29-center-hud {
     gap: 8px;
-    padding: 4px 10px;
+    padding: 4px 12px;
   }
 
   .t29-hud-chip strong {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
   }
 
   .t29-trick-zone {
-    width: 160px;
-    height: 112px;
+    width: 186px;
+    height: 132px;
   }
 
+  .t29-dock {
+    padding: 7px 6px calc(10px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  /* Centered, crisp, non-clipping 29 hand on mobile portrait phones! */
   .t29-my-hand {
-    gap: 4px;
-    justify-content: flex-start;
+    justify-content: center;
+    overflow: visible;
+    padding: 14px 4px 4px;
+    min-height: 96px;
+  }
+
+  .t29-card {
+    width: clamp(46px, 13.8vw, 58px);
+    height: clamp(68px, 20vw, 84px);
+    padding: 4px 4px;
+    border-radius: 8px;
+  }
+
+  .t29-card .t29-corner .t29-rank {
+    font-size: 0.88rem;
+  }
+
+  .t29-card .t29-corner .t29-suit {
+    font-size: 0.72rem;
+  }
+
+  .t29-card .t29-pip {
+    font-size: 1.55rem;
+  }
+
+  .t29-card .t29-corner-br {
+    display: none;
+  }
+
+  .t29-pt-badge {
+    top: 3px;
+    right: 3px;
+    font-size: 0.5rem;
+    padding: 1px 3px;
+  }
+
+  .t29-my-hand .t29-card {
+    margin-left: -8px;
+  }
+
+  .t29-my-hand[data-count="1"] .t29-card,
+  .t29-my-hand[data-count="2"] .t29-card,
+  .t29-my-hand[data-count="3"] .t29-card,
+  .t29-my-hand[data-count="4"] .t29-card {
+    margin-left: 5px;
+  }
+
+  .t29-my-hand[data-count="5"] .t29-card,
+  .t29-my-hand[data-count="6"] .t29-card {
+    margin-left: -6px;
+  }
+
+  .t29-my-hand[data-count="7"] .t29-card,
+  .t29-my-hand[data-count="8"] .t29-card {
+    margin-left: -13px;
+  }
+
+  .t29-card.t29-trick-card {
+    width: 48px;
+    height: 68px;
+    padding: 3px 4px;
+  }
+
+  .t29-card.t29-trick-card .t29-corner .t29-rank {
+    font-size: 0.78rem;
+  }
+
+  .t29-card.t29-trick-card .t29-corner .t29-suit {
+    font-size: 0.64rem;
+  }
+
+  .t29-card.t29-trick-card .t29-pip {
+    font-size: 1.35rem;
   }
 }
 
@@ -5782,8 +6037,31 @@ body {
   }
 
   .t29-card {
-    width: 34px;
-    height: 48px;
+    width: 44px;
+    height: 64px;
+    padding: 3px 3px;
+  }
+
+  .t29-card .t29-corner .t29-rank {
+    font-size: 0.8rem;
+  }
+
+  .t29-card .t29-corner .t29-suit {
+    font-size: 0.66rem;
+  }
+
+  .t29-card .t29-pip {
+    font-size: 1.35rem;
+  }
+
+  .t29-my-hand[data-count="7"] .t29-card,
+  .t29-my-hand[data-count="8"] .t29-card {
+    margin-left: -14px;
+  }
+
+  .t29-card.t29-trick-card {
+    width: 42px;
+    height: 60px;
   }
 }
 
