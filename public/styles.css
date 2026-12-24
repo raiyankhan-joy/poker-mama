@@ -6589,6 +6589,20 @@ a,
   -webkit-overflow-scrolling: touch;
 }
 
+.lobby-seo-footer {
+  margin-top: 20px;
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.lobby-seo-footer strong {
+  color: rgba(226, 232, 240, 0.86);
+  font-weight: 700;
+}
+
 /* Final Mobile GPU Override (placed last so NO desktop shadow/transition rule can override it!) */
 @media (max-width: 960px), (hover: none), (pointer: coarse) {
   .lobby-card,
