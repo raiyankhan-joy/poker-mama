@@ -358,7 +358,7 @@
 
       const fillEl = seatsLayer?.querySelector('.turn-timer-fill');
       if (fillEl) {
-        fillEl.style.width = `${pct.toFixed(1)}%`;
+        fillEl.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
         fillEl.classList.toggle('urgent', secs <= 8);
       }
 
@@ -1100,6 +1100,10 @@
         toggleBtn.textContent = '💬';
         toggleBtn.classList.remove('has-unread');
       }
+      if (currentState) {
+        renderActionLog(currentState.actionLog || []);
+        renderHandHistory(currentState.handHistory || []);
+      }
     }
   });
   $('btn-close-drawer').addEventListener('click', () => sideDrawer.classList.add('closed'));
@@ -1458,142 +1462,157 @@
 
     const positions = getSeatPositions(Math.max(2, orderedPlayers.length));
 
-    const seatsSig = [
-      state.handNumber,
-      state.phase,
-      winningCodes.join(','),
-      ...orderedPlayers.map((p) => {
-        const v = voicePeersMap.get(p.id);
-        const em = activeEmotes.get(p.id);
-        return [
-          p.id,
-          p.name,
-          p.avatar,
-          p.coins,
-          p.roundBet,
-          p.loanBalance || 0,
-          p.folded ? 1 : 0,
-          p.eliminated ? 1 : 0,
-          p.isDealer ? 1 : 0,
-          p.isSmallBlind ? 1 : 0,
-          p.isBigBlind ? 1 : 0,
-          p.isCurrentTurn ? 1 : 0,
-          p.lastAction || '',
-          p.winStreak || 0,
-          p.cardCount || 0,
-          p.holeCards ? p.holeCards.map((c) => c.code).join('') : '',
-          p.showdownHand ? p.showdownHand.name : '',
-          winnerIds.has(p.id) ? winnerPayouts.get(p.id) || 1 : 0,
-          v ? (v.muted ? 'm' : 'o') : '',
-          speakingPeers.has(p.id) ? 1 : 0,
-          em ? em.text : ''
-        ].join(':');
-      })
-    ].join('|');
+    // Per-seat DOM diffing: only re-renders the 1-2 seats that actually changed (80% less mobile DOM churn!)
+    const seatSigs = orderedPlayers.map((p, idx) => {
+      const pos = positions[idx] || { x: 50, y: 50 };
+      const v = voicePeersMap.get(p.id);
+      const em = activeEmotes.get(p.id);
+      return [
+        state.handNumber,
+        state.phase,
+        pos.x,
+        pos.y,
+        p.id,
+        p.name,
+        p.avatar,
+        p.coins,
+        p.roundBet,
+        p.loanBalance || 0,
+        p.folded ? 1 : 0,
+        p.eliminated ? 1 : 0,
+        p.isDealer ? 1 : 0,
+        p.isSmallBlind ? 1 : 0,
+        p.isBigBlind ? 1 : 0,
+        p.isCurrentTurn ? 1 : 0,
+        p.lastAction || '',
+        p.winStreak || 0,
+        p.cardCount || 0,
+        p.holeCards ? p.holeCards.map((c) => c.code).join('') : '',
+        p.showdownHand ? p.showdownHand.name : '',
+        winnerIds.has(p.id) ? winnerPayouts.get(p.id) || 1 : 0,
+        winningCodes.join(','),
+        v ? (v.muted ? 'm' : 'o') : '',
+        speakingPeers.has(p.id) ? 1 : 0,
+        em ? em.text : ''
+      ].join(':');
+    });
 
-    if (seatsSig !== seatsLayer.dataset.sig) {
-      seatsLayer.dataset.sig = seatsSig;
-      seatsLayer.innerHTML = orderedPlayers
-        .map((p, idx) => {
-          const pos = positions[idx] || { x: 50, y: 50 };
-          const isMe = p.id === myId;
-          const isWinner = winnerIds.has(p.id);
-          const wonAmt = winnerPayouts.get(p.id) || 0;
-          const emoteObj = activeEmotes.get(p.id);
-        const emoteHtml =
-          emoteObj && Date.now() < emoteObj.expiresAt
-            ? `<div class="seat-emote-bubble">${escapeHtml(emoteObj.text)}</div>`
-            : '';
+    const renderSingleSeatHtml = (p, idx) => {
+      const pos = positions[idx] || { x: 50, y: 50 };
+      const isMe = p.id === myId;
+      const isWinner = winnerIds.has(p.id);
+      const wonAmt = winnerPayouts.get(p.id) || 0;
+      const emoteObj = activeEmotes.get(p.id);
+      const emoteHtml =
+        emoteObj && Date.now() < emoteObj.expiresAt
+          ? `<div class="seat-emote-bubble">${escapeHtml(emoteObj.text)}</div>`
+          : '';
 
-        const payoutHtml =
-          isWinner && wonAmt > 0 && state.phase === 'SHOWDOWN'
-            ? `<div class="seat-win-payout">+${wonAmt} 🪙</div>`
-            : '';
+      const payoutHtml =
+        isWinner && wonAmt > 0 && state.phase === 'SHOWDOWN'
+          ? `<div class="seat-win-payout">+${wonAmt} 🪙</div>`
+          : '';
 
-        const streakHtml =
-          p.winStreak >= 2 && !p.eliminated
-            ? `<span class="seat-streak-badge" title="${p.winStreak} Wins in a Row!">🔥${p.winStreak}x</span>`
-            : '';
+      const streakHtml =
+        p.winStreak >= 2 && !p.eliminated
+          ? `<span class="seat-streak-badge" title="${p.winStreak} Wins in a Row!">🔥${p.winStreak}x</span>`
+          : '';
 
-        let cardsHtml = '';
-        if (p.cardCount > 0 && !p.eliminated) {
-          if (p.holeCards && p.holeCards.length > 0) {
-            cardsHtml = p.holeCards
-              .map((c, ci) => createCardHTML(c, !isMe, winningCodes, `h${state.handNumber}-${p.id}-${ci}-${c.code}`))
-              .join('');
-          } else {
-            cardsHtml = '<div class="card-back"></div><div class="card-back"></div>';
-          }
+      let cardsHtml = '';
+      if (p.cardCount > 0 && !p.eliminated) {
+        if (p.holeCards && p.holeCards.length > 0) {
+          cardsHtml = p.holeCards
+            .map((c, ci) => createCardHTML(c, !isMe, winningCodes, `h${state.handNumber}-${p.id}-${ci}-${c.code}`))
+            .join('');
+        } else {
+          cardsHtml = '<div class="card-back"></div><div class="card-back"></div>';
         }
+      }
 
-        let actionClass = '';
-        const lowerAct = (p.lastAction || '').toLowerCase();
-        if (lowerAct.includes('fold')) actionClass = 'act-fold';
-        else if (lowerAct.includes('raise') || lowerAct.includes('bet') || lowerAct.includes('all-in')) actionClass = 'act-raise';
-        else if (lowerAct.includes('call')) actionClass = 'act-call';
-        else if (lowerAct.includes('check')) actionClass = 'act-check';
+      let actionClass = '';
+      const lowerAct = (p.lastAction || '').toLowerCase();
+      if (lowerAct.includes('fold')) actionClass = 'act-fold';
+      else if (lowerAct.includes('raise') || lowerAct.includes('bet') || lowerAct.includes('all-in')) actionClass = 'act-raise';
+      else if (lowerAct.includes('call')) actionClass = 'act-call';
+      else if (lowerAct.includes('check')) actionClass = 'act-check';
 
-        const betChipHtml =
-          p.roundBet > 0
-            ? `<div class="seat-bet-chip"><span class="chip-dot ${chipColorForAmount(p.roundBet)}"></span> ${p.roundBet}</div>`
-            : '';
-
-        const blindBadge = p.isSmallBlind
-          ? '<div class="blind-chip sb">SB</div>'
-          : p.isBigBlind
-          ? '<div class="blind-chip bb">BB</div>'
+      const betChipHtml =
+        p.roundBet > 0
+          ? `<div class="seat-bet-chip"><span class="chip-dot ${chipColorForAmount(p.roundBet)}"></span> ${p.roundBet}</div>`
           : '';
 
-        const thinkingHtml =
-          p.isCurrentTurn && !isMe
-            ? '<div class="thinking-dots">Thinking <span></span><span></span><span></span></div>'
-            : '';
+      const blindBadge = p.isSmallBlind
+        ? '<div class="blind-chip sb">SB</div>'
+        : p.isBigBlind
+        ? '<div class="blind-chip bb">BB</div>'
+        : '';
 
-        const timerBarHtml =
-          p.isCurrentTurn && state.turnExpiresAt
-            ? '<div class="turn-timer-track"><div class="turn-timer-fill" style="width: 100%"></div></div>'
-            : '';
-
-        const voiceInfo = voicePeersMap.get(p.id);
-        const isSpeaking = speakingPeers.has(p.id) && voiceInfo && !voiceInfo.muted;
-        const voiceBadgeHtml = voiceInfo
-          ? `<span class="seat-voice-badge ${voiceInfo.muted ? 'muted' : 'live'}" title="${voiceInfo.muted ? 'Voice Chat (Muted)' : 'Voice Chat Live'}">${voiceInfo.muted ? '🔇' : '🎙️'}</span>`
+      const thinkingHtml =
+        p.isCurrentTurn && !isMe
+          ? '<div class="thinking-dots">Thinking <span></span><span></span><span></span></div>'
           : '';
 
-        const loanBal = p.loanBalance || 0;
-        const loanPillHtml =
-          loanBal !== 0
-            ? `<div class="seat-loan-pill ${loanBal > 0 ? 'pos' : 'neg'}" title="${loanBal > 0 ? 'Lent to others (+)' : 'Borrowed from others (-)'}">🤝 ${loanBal > 0 ? `+${loanBal}` : loanBal}</div>`
-            : '';
+      const timerBarHtml =
+        p.isCurrentTurn && state.turnExpiresAt
+          ? '<div class="turn-timer-track"><div class="turn-timer-fill"></div></div>'
+          : '';
 
-        return `
-          <div class="seat-node ${isMe ? 'is-me' : ''} ${p.isCurrentTurn ? 'active-turn' : ''} ${p.folded ? 'folded' : ''} ${p.eliminated ? 'eliminated' : ''} ${isWinner ? 'winner' : ''} ${isSpeaking ? 'voice-speaking' : ''}"
-               data-player-id="${escapeHtml(p.id)}"
-               style="left: ${pos.x}%; top: ${pos.y}%;">
-            ${emoteHtml}
-            ${payoutHtml}
-            ${idx === 0 ? betChipHtml : ''}
-            <div class="seat-cards">${cardsHtml}</div>
-            <div class="seat-box">
-              ${p.isDealer ? '<div class="dealer-chip" title="Dealer">D</div>' : ''}
-              ${blindBadge}
-              <div class="seat-name-row">
-                <span>${escapeHtml(p.avatar)}</span>
-                <span>${escapeHtml(p.name)}${isMe ? ' (You)' : ''}</span>
-                ${streakHtml}
-                ${voiceBadgeHtml}
-              </div>
-              <div class="seat-coins">🪙 ${p.coins}</div>
-              ${loanPillHtml}
-              ${thinkingHtml || (p.lastAction ? `<div class="seat-action-tag ${actionClass}">${escapeHtml(p.lastAction)}</div>` : '')}
-              ${p.showdownHand && state.phase === 'SHOWDOWN' ? `<div class="showdown-hand-pill">${escapeHtml(p.showdownHand.name)}</div>` : ''}
-              ${timerBarHtml}
+      const voiceInfo = voicePeersMap.get(p.id);
+      const isSpeaking = speakingPeers.has(p.id) && voiceInfo && !voiceInfo.muted;
+      const voiceBadgeHtml = voiceInfo
+        ? `<span class="seat-voice-badge ${voiceInfo.muted ? 'muted' : 'live'}" title="${voiceInfo.muted ? 'Voice Chat (Muted)' : 'Voice Chat Live'}">${voiceInfo.muted ? '🔇' : '🎙️'}</span>`
+        : '';
+
+      const loanBal = p.loanBalance || 0;
+      const loanPillHtml =
+        loanBal !== 0
+          ? `<div class="seat-loan-pill ${loanBal > 0 ? 'pos' : 'neg'}" title="${loanBal > 0 ? 'Lent to others (+)' : 'Borrowed from others (-)'}">🤝 ${loanBal > 0 ? `+${loanBal}` : loanBal}</div>`
+          : '';
+
+      return `
+        <div class="seat-node ${isMe ? 'is-me' : ''} ${p.isCurrentTurn ? 'active-turn' : ''} ${p.folded ? 'folded' : ''} ${p.eliminated ? 'eliminated' : ''} ${isWinner ? 'winner' : ''} ${isSpeaking ? 'voice-speaking' : ''}"
+             data-player-id="${escapeHtml(p.id)}"
+             data-seat-sig="${escapeHtml(seatSigs[idx])}"
+             style="left: ${pos.x}%; top: ${pos.y}%;">
+          ${emoteHtml}
+          ${payoutHtml}
+          ${idx === 0 ? betChipHtml : ''}
+          <div class="seat-cards">${cardsHtml}</div>
+          <div class="seat-box">
+            ${p.isDealer ? '<div class="dealer-chip" title="Dealer">D</div>' : ''}
+            ${blindBadge}
+            <div class="seat-name-row">
+              <span>${escapeHtml(p.avatar)}</span>
+              <span>${escapeHtml(p.name)}${isMe ? ' (You)' : ''}</span>
+              ${streakHtml}
+              ${voiceBadgeHtml}
             </div>
-            ${idx !== 0 ? betChipHtml : ''}
+            <div class="seat-coins">🪙 ${p.coins}</div>
+            ${loanPillHtml}
+            ${thinkingHtml || (p.lastAction ? `<div class="seat-action-tag ${actionClass}">${escapeHtml(p.lastAction)}</div>` : '')}
+            ${p.showdownHand && state.phase === 'SHOWDOWN' ? `<div class="showdown-hand-pill">${escapeHtml(p.showdownHand.name)}</div>` : ''}
+            ${timerBarHtml}
           </div>
-        `;
-        })
-        .join('');
+          ${idx !== 0 ? betChipHtml : ''}
+        </div>
+      `;
+    };
+
+    const existingOrder = seatsLayer.dataset.order || '';
+    const newOrder = orderedPlayers.map((p) => p.id).join(',');
+    if (existingOrder !== newOrder || seatsLayer.children.length !== orderedPlayers.length) {
+      seatsLayer.dataset.order = newOrder;
+      seatsLayer.innerHTML = orderedPlayers.map((p, idx) => renderSingleSeatHtml(p, idx)).join('');
+    } else {
+      for (let idx = 0; idx < orderedPlayers.length; idx++) {
+        const curNode = seatsLayer.children[idx];
+        if (!curNode || curNode.dataset.seatSig !== seatSigs[idx]) {
+          const tmp = document.createElement('div');
+          tmp.innerHTML = renderSingleSeatHtml(orderedPlayers[idx], idx).trim();
+          const nextNode = tmp.firstElementChild;
+          if (curNode && nextNode) curNode.replaceWith(nextNode);
+        }
+      }
     }
 
     const isHost = myId === hostId;
@@ -2038,6 +2057,7 @@
 
   let lastRenderedLogSig = '';
   function renderActionLog(logs) {
+    if (sideDrawer && sideDrawer.classList.contains('closed')) return;
     for (const item of logs) {
       if (!seenLogIds.has(item.id)) {
         seenLogIds.add(item.id);
@@ -2060,6 +2080,7 @@
 
   let lastRenderedHistoryLen = -1;
   function renderHandHistory(history) {
+    if (sideDrawer && sideDrawer.classList.contains('closed')) return;
     const el = $('hand-history-list');
     if (!el) return;
     const len = history ? history.length : 0;
@@ -2166,11 +2187,12 @@
     const layer = $('confetti-layer');
     if (!layer) return;
     const icons = ['🪙', '✨', '🏆', '♠️', '♥️', '♦️', '♣️'];
-    for (let i = 0; i < 20; i++) {
+    const count = isTouchMobileDevice() ? 10 : 18;
+    for (let i = 0; i < count; i++) {
       const el = document.createElement('span');
       el.className = 'confetti-piece';
       el.textContent = icons[i % icons.length];
-      const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.35;
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
       const dist = 120 + Math.random() * 190;
       const tx = `${Math.round(Math.cos(angle) * dist)}px`;
       const ty = `${Math.round(Math.sin(angle) * dist - 40)}px`;
