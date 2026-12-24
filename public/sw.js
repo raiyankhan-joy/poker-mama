@@ -1,7 +1,7 @@
 // Fast Versioned-Asset Service Worker for POKER MAMA
 // - Cache-first for immutable ?v= versioned JS/CSS & /icons/ (~5ms instant load!)
 // - Always network-first for HTML & /api/ so every deploy updates immediately.
-const CACHE_NAME = 'poker-mama-static-v33';
+const CACHE_NAME = 'poker-mama-static-v34';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

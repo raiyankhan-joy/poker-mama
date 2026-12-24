@@ -6482,6 +6482,67 @@ body {
 @media (max-width: 520px) {
   .t29-team-picker {
     grid-template-columns: 1fr;
+    gap: 6px;
+    margin: 8px 0 10px;
+  }
+
+  .t29-wait-box .overlay-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .t29-wait-box #btn-t29-start {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile Landscape: 29 Waiting Room fits 100% on one screen (Room Code, Copy Link, Teams & Start!) */
+@media (max-height: 540px) {
+  .t29-wait-box {
+    width: min(560px, 94vw);
+    max-width: 94vw;
+    padding: 10px 14px !important;
+  }
+
+  .t29-wait-box h3 {
+    font-size: 0.96rem;
+    margin-bottom: 3px;
+  }
+
+  .t29-copy-btn {
+    padding: 4px 10px;
+    font-size: 0.74rem;
+  }
+
+  .t29-team-picker {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px;
+    margin: 6px 0 8px;
+  }
+
+  .t29-pair-col {
+    padding: 6px 7px;
+    gap: 4px;
+  }
+
+  .t29-pair-title {
+    font-size: 0.64rem;
+  }
+
+  .t29-pair-row {
+    padding: 3px 6px;
+    font-size: 0.72rem;
+  }
+
+  .t29-wait-box .overlay-actions {
+    gap: 6px !important;
+    margin-top: 6px !important;
+  }
+
+  .t29-wait-box .overlay-actions .btn {
+    padding: 6px 11px !important;
+    font-size: 0.76rem !important;
   }
 }
 
